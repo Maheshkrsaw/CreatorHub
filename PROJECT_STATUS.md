@@ -2,14 +2,14 @@
 
 **Product:** CreatorHub  
 **Tagline:** All-in-One Creator Toolkit – Create, Optimize and Publish Better Content.  
-**Status:** Foundation scaffold created; source syntax checks passed; dependency installation is blocked by package-registry access in this environment.
+**Status:** Foundation and first authentication slice committed to GitHub. User confirmed both local apps start; new authentication code still requires local dependency installation and runtime verification.
 
 ## Overview
 A MERN SaaS platform for video/audio processing, AI creator utilities, media history/analytics, and Free/Pro plans.
 
 ## Technology decisions
 - Frontend: React, Vite, JavaScript, Tailwind CSS, React Router, Axios, Redux Toolkit.
-- Backend: Node.js, Express, Mongoose, MongoDB, JWT, bcrypt, Zod.
+- Backend: Node.js, Express, Mongoose, MongoDB, JWT, bcryptjs, Zod.
 - Media: FFmpeg/FFprobe; asynchronous processing for long-running jobs.
 - Storage: Cloudinary adapter planned initially; storage interface should allow S3-compatible storage later.
 - Deployment target: Netlify (client) and Render (API/worker); MongoDB Atlas.
@@ -19,23 +19,33 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - `server/` is a modular Express API.
 - API prefix: `/api`.
 - Health endpoint: `GET /api/health`.
+- Authentication routes: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`.
 - Development proxy: Vite forwards `/api` to `http://localhost:5000`.
+- Authentication uses MongoDB users, bcryptjs password hashes, JWTs in HttpOnly cookies, and Redux Toolkit client state.
 
 ## Checklist
-### Completed
+### Completed in repository
 - [x] Initial monorepo/workspace structure.
 - [x] Frontend and backend package manifests.
 - [x] Express application with health endpoint and centralized error middleware.
 - [x] React landing page shell and API health check.
 - [x] Environment variable examples and setup documentation.
+- [x] Mongoose User model with password hashing and password comparison.
+- [x] Register and login endpoints with Zod validation and duplicate-email handling.
+- [x] JWT session cookie, authenticated current-user endpoint, and logout endpoint.
+- [x] Authentication rate limiter and auth middleware.
+- [x] Redux auth slice and sign-in/register panel connected to landing page.
 
-### In Progress
-- [ ] Install npm dependencies and run both applications (blocked: `npm install` timed out; no `node_modules` were created).
-- [ ] Confirm local MongoDB/Atlas connectivity.
+### User-confirmed locally
+- [x] Existing client and server start locally (confirmed by user before this authentication update).
 
-### Pending
-- [ ] Design system and responsive landing page refinement.
-- [ ] Authentication and user model.
+### Pending verification
+- [ ] Run `npm install` after the new `cookie-parser` dependency was added.
+- [ ] Verify registration, login, refresh/session persistence, and logout against a running MongoDB.
+- [ ] Verify responsive auth UI and browser cookie behavior.
+- [ ] Add automated auth tests.
+
+### Pending product work
 - [ ] Dashboard and usage ledger.
 - [ ] Media upload/storage pipeline.
 - [ ] Video compressor, converter and resizer.
@@ -43,18 +53,17 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans, billing and usage enforcement.
-- [ ] Automated tests, security review and production deployment.
+- [ ] Full security review and production deployment.
 
-## Known bugs / blockers
-- Dependencies have not yet been installed or runtime-tested; `npm install` timed out in this environment, so app startup and API requests could not be verified.
-- No MongoDB connection string or cloud storage credentials supplied; those are not required for the initial health endpoint.
-- Local machine workspace is not connected to this development session.
+## Environment requirements
+- Copy `server/.env.example` to `server/.env`.
+- Configure a reachable `MONGODB_URI`.
+- Set a unique random `JWT_SECRET` of at least 32 characters.
+- For production, configure the exact frontend `CLIENT_URL` and HTTPS.
 
-## API status
-- `GET /api/health`: implemented; static source syntax checks passed, runtime verification pending dependencies.
-
-## Deployment status
-- Not deployed.
+## Known limitations
+- GitHub source changes have been committed, but this session cannot execute the user's local app or browser. Do not treat the new auth feature as runtime-tested until the local verification checklist passes.
+- No production deployment has been performed.
 
 ## Next development task
-Install dependencies, start client and server, and verify the landing page plus API health endpoint. Then implement authentication foundations.
+User installs the added dependency and verifies register/login/session/logout locally. Then build the authenticated dashboard shell and usage-account foundation.

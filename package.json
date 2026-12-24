@@ -1,0 +1,15 @@
+{
+  "name": "creatorhub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CreatorHub - All-in-One Creator Toolkit",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm run dev --workspace=client",
+    "dev:server": "npm run dev --workspace=server",
+    "build": "npm run build --workspace=client",
+    "start": "npm run start --workspace=server"
+  },
+  "devDependencies": {"concurrently": "^9.1.2"}
+}

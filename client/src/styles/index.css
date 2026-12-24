@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: 'DM Sans', sans-serif; color-scheme: dark; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; background: #09090b; }
+::selection { background: rgba(183,243,107,.3); color: white; }
+.ambient { position: absolute; pointer-events: none; width: 32rem; height: 32rem; border-radius: 9999px; filter: blur(110px); opacity: .12; }
+.ambient-one { top: 5rem; right: -12rem; background: #b7f36b; }
+.ambient-two { top: 34rem; left: -20rem; background: #6478ff; opacity: .08; }

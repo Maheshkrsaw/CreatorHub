@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import AuthPanel from './components/AuthPanel.jsx';
+import { fetchCurrentUser, signOut } from './features/auth/authSlice.js';
 import { ArrowDown, ArrowRight, AudioLines, Check, ChevronRight, Clapperboard, CloudUpload, Command, FileAudio, FileVideo, Menu, Mic2, Scissors, ShieldCheck, Sparkles, WandSparkles, Zap } from 'lucide-react';
 import { api } from './services/api.js';
 
@@ -16,14 +19,18 @@ const tools = [
 function App() {
   const [health, setHealth] = useState('checking');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authMode, setAuthMode] = useState(null);
+  const dispatch = useDispatch();
+  const user = useSelector(state => state.auth.user);
   useEffect(() => { api.get('/health').then(() => setHealth('online')).catch(() => setHealth('offline')); }, []);
+  useEffect(() => { dispatch(fetchCurrentUser()); }, [dispatch]);
 
   return <div className="min-h-screen overflow-hidden bg-ink text-white">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
       <a href="#home" className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Command size={20} strokeWidth={2.7}/></span><span className="font-display text-xl font-bold tracking-tight">creator<span className="text-accent">hub</span></span></a>
       <nav className="hidden items-center gap-8 text-sm text-zinc-400 md:flex"><a className="transition hover:text-white" href="#tools">Explore tools</a><a className="transition hover:text-white" href="#workflow">How it works</a><a className="transition hover:text-white" href="#pricing">Pricing</a></nav>
-      <div className="hidden items-center gap-3 md:flex"><a href="#tools" className="rounded-full px-4 py-2.5 text-sm text-zinc-300 transition hover:text-white">Sign in</a><a href="#tools" className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-lime-300">Get started <ArrowRight className="ml-1 inline" size={15}/></a></div>
+      <div className="hidden items-center gap-3 md:flex">{user ? <><span className="text-sm text-zinc-300">Hi, {user.name}</span><button onClick={() => dispatch(signOut())} className="rounded-full border border-white/15 px-4 py-2.5 text-sm text-zinc-300 hover:text-white">Sign out</button></> : <><button onClick={() => setAuthMode('login')} className="rounded-full px-4 py-2.5 text-sm text-zinc-300 transition hover:text-white">Sign in</button><button onClick={() => setAuthMode('register')} className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-lime-300">Get started <ArrowRight className="ml-1 inline" size={15}/></button></>}</div>
       <button aria-label="Toggle menu" className="rounded-lg border border-white/10 p-2 md:hidden" onClick={() => setMenuOpen(!menuOpen)}><Menu size={20}/></button>
       {menuOpen && <div className="absolute left-5 right-5 top-20 rounded-2xl border border-white/10 bg-panel p-5 shadow-2xl md:hidden"><div className="flex flex-col gap-4 text-sm text-zinc-300"><a href="#tools" onClick={() => setMenuOpen(false)}>Explore tools</a><a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a><a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a></div></div>}
     </header>
@@ -53,6 +60,7 @@ function App() {
       <section id="pricing" className="border-y border-white/[0.07] bg-[#0d0d10] py-20"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:px-8 md:flex-row md:items-center"><div><div className="text-xs font-bold tracking-[.2em] text-accent">SIMPLE BY DESIGN</div><h2 className="mt-3 font-display text-3xl font-semibold">Start free. Grow when you're ready.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-zinc-400">A free starting point for creators, with room to scale into more processing power and advanced workflows.</p></div><div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Zap size={18}/></span><div><div className="text-sm font-semibold">Free plan</div><div className="mt-0.5 text-xs text-zinc-500">Pro features planned</div></div><span className="ml-5 rounded-full border border-accent/20 px-3 py-1 text-[10px] font-bold text-accent">EARLY ACCESS</span></div></div></section>
     </main>
     <footer className="relative z-[1] mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:px-8"><a href="#home" className="font-display text-base font-bold text-zinc-300">creator<span className="text-accent">hub</span></a><span>Built for the people who make the internet.</span><span className="flex items-center gap-2"><i className={`h-1.5 w-1.5 rounded-full ${health==='online'?'bg-accent':health==='offline'?'bg-red-400':'bg-yellow-300'}`}/>{health==='online'?'API connected':health==='offline'?'API not connected':'Checking API'}</span></footer>
+    {authMode && <AuthPanel mode={authMode} onClose={() => setAuthMode(null)} onModeChange={setAuthMode}/>}
   </div>;
 }
 

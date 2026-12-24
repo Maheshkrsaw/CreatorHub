@@ -17,6 +17,15 @@ CreatorHub is a MERN-based creator workspace for media processing, AI-assisted p
 4. Frontend: http://localhost:5173
 5. Backend health: http://localhost:5000/api/health
 
+### Authentication setup
+- Set `MONGODB_URI` to a running MongoDB database.
+- Replace the sample `JWT_SECRET` with a unique random value of at least 32 characters.
+- Registration: `POST /api/auth/register` with `{ "name", "email", "password" }`.
+- Login: `POST /api/auth/login` with `{ "email", "password" }`.
+- Current session: `GET /api/auth/me`; logout: `POST /api/auth/logout`.
+- Sessions use an HttpOnly cookie. The client Axios instance is configured to send credentials.
+- In production, set `CLIENT_URL` to the exact deployed frontend origin and use HTTPS.
+
 The frontend proxies `/api` requests to the backend during development.
 
 ## Workspace

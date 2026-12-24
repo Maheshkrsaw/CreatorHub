@@ -7,11 +7,11 @@ import { env } from '../config/env.js';
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Name must contain at least 2 characters.').max(60),
   email: z.string().trim().email('Enter a valid email address.').max(254),
-  password: z.string().min(8, 'Password must be at least 8 characters.').max(72),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(72).refine(value => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be 72 bytes or fewer.'),
 });
 const loginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.').max(254),
-  password: z.string().min(1, 'Password is required.').max(72),
+  password: z.string().min(1, 'Password is required.').max(72).refine(value => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be 72 bytes or fewer.'),
 });
 
 function ensureAuthConfig() {
@@ -31,7 +31,7 @@ function issueSession(user, res) {
   res.cookie('creatorhub_token', token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });

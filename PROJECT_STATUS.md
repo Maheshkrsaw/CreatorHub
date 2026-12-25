@@ -50,13 +50,21 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 ### Pending product work
 - [x] Authenticated dashboard shell with account details, tool catalogue and plan/usage summary fields.
 - [ ] Usage ledger events, limits and server-side enforcement.
-- [ ] Media upload/storage pipeline.
+- [ ] Media upload/storage pipeline (next implementation slice).
 - [ ] Video compressor, converter and resizer.
 - [ ] Audio enhancement and transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans, billing and usage enforcement.
 - [ ] Full security review and production deployment.
+
+### Video compressor — foundation added to GitHub
+- [x] Add bundled FFmpeg and FFprobe dependencies to the server workspace.
+- [x] Add authenticated `GET /api/media/toolchain-status` diagnostic endpoint.
+- [x] Add server-side toolchain version checks without exposing binary filesystem paths.
+- [ ] Run `npm install` locally and verify the endpoint returns `ready: true`.
+- [ ] Add validated temporary upload handling, compression presets, job cleanup, and download response.
+- [ ] Connect the compressor UI to the authenticated API.
 
 ## Environment requirements
 - Copy `server/.env.example` to `server/.env`.
@@ -69,4 +77,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - No production deployment has been performed.
 
 ## Next development task
-User verifies the authenticated dashboard locally. Then implement the first real media workflow: secure upload/storage pipeline followed by the video compressor.
+Verify the FFmpeg/FFprobe toolchain endpoint locally. Then implement secure temporary uploads and the first compression preset.

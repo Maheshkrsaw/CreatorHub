@@ -50,7 +50,11 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 ### Pending product work
 - [x] Authenticated dashboard shell with account details, tool catalogue and plan/usage summary fields.
 - [ ] Usage ledger events, limits and server-side enforcement.
-- [ ] Media upload/storage pipeline (next implementation slice).
+- [x] Authenticated temporary video upload endpoint with one-file, extension/MIME and configurable size validation.
+- [x] Store uploads in per-user temporary folders with random filenames; do not expose server filesystem paths.
+- [x] Automatically remove temporary uploads older than 24 hours at startup and every six hours.
+- [ ] Verify upload success, unsupported format rejection and file-size rejection locally.
+- [ ] Add FFprobe content validation, compression presets, job cleanup and download response.
 - [ ] Video compressor, converter and resizer.
 - [ ] Audio enhancement and transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
@@ -63,7 +67,8 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Add authenticated `GET /api/media/toolchain-status` diagnostic endpoint.
 - [x] Add server-side toolchain version checks without exposing binary filesystem paths.
 - [ ] Run `npm install` locally and verify the endpoint returns `ready: true`.
-- [ ] Add validated temporary upload handling, compression presets, job cleanup, and download response.
+- [x] Add validated temporary upload handling and 24-hour temporary-file cleanup.
+- [ ] Add FFprobe content validation, compression presets, job cleanup, and download response.
 - [ ] Connect the compressor UI to the authenticated API.
 
 ## Environment requirements
@@ -77,4 +82,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - No production deployment has been performed.
 
 ## Next development task
-Verify the FFmpeg/FFprobe toolchain endpoint locally. Then implement secure temporary uploads and the first compression preset.
+Verify authenticated video upload locally (valid MP4, unsupported file, and size limit). Then add FFprobe content validation and the first compression preset.

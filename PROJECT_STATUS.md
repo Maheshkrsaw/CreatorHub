@@ -2,7 +2,7 @@
 
 **Product:** CreatorHub  
 **Tagline:** All-in-One Creator Toolkit – Create, Optimize and Publish Better Content.  
-**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe availability, and the temporary upload security checks have been verified locally by the user. FFprobe content inspection has now been added to the upload flow and is awaiting local verification.
+**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe availability, temporary uploads, upload security checks, and FFprobe content validation have been verified locally by the user. The first asynchronous FFmpeg compression backend is now committed and awaiting local end-to-end testing.
 
 ## Overview
 A MERN SaaS platform for video/audio processing, AI creator utilities, media history/analytics, and Free/Pro plans.
@@ -26,43 +26,44 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 
 ## Checklist
 ### Completed in repository
-- [x] Initial monorepo/workspace structure.
-- [x] Express application with health endpoint and centralized error middleware.
-- [x] React landing page shell and API health check.
-- [x] Environment variable examples and setup documentation.
-- [x] Mongoose User model with password hashing and password comparison.
-- [x] Register and login endpoints with Zod validation and duplicate-email handling.
-- [x] JWT session cookie, authenticated current-user endpoint, and logout endpoint.
-- [x] Authentication rate limiter and auth middleware.
-- [x] Redux auth slice and sign-in/register panel connected to landing page.
+- [x] Initial monorepo/workspace structure and Express/React application.
+- [x] Mongoose User model, bcryptjs password hashing, register/login/logout/current-user endpoints and JWT HttpOnly cookie.
+- [x] Authentication rate limiter, auth middleware, Redux auth slice and sign-in/register panel.
 - [x] Authenticated dashboard shell with account details, tool catalogue and plan/usage summary fields.
 - [x] Bundled FFmpeg and FFprobe dependencies and authenticated toolchain diagnostic endpoint.
 - [x] Authenticated temporary video upload with one-file, extension/MIME and configurable size validation.
 - [x] Per-user temporary folders and random filenames; server filesystem paths are not exposed.
 - [x] 24-hour temporary-file expiry cleanup at startup and every six hours.
-- [x] FFprobe inspection service: validate actual video stream, duration, resolution and codecs during upload; remove uploaded files that fail inspection.
+- [x] FFprobe content inspection on upload: validate actual video stream, duration, resolution and codecs; delete invalid uploads.
+- [x] MongoDB MediaJob model for asynchronous video compression job status and metadata.
+- [x] First FFmpeg compression service using safe spawn argument arrays, H.264 video, AAC audio, MP4 output and two quality/size presets.
+- [x] Authenticated compression job creation, status polling and download endpoints.
+- [x] Per-user job ownership checks and server-side source-file reinspection; browser-provided metadata is not trusted.
+- [x] Limit concurrent compression to two jobs per server process and reject duplicate processing of the same upload.
+- [x] Mark in-flight jobs failed if the server restarts; protect active source files from scheduled temporary cleanup.
+- [x] Temporary job records expire after 24 hours; generated files are removed by temporary-file cleanup.
 
 ### User-confirmed locally
 - [x] Frontend and backend start locally.
 - [x] Registration/login and MongoDB user records persist correctly.
 - [x] FFmpeg and FFprobe toolchain status endpoint returns ready.
-- [x] Valid video upload succeeds.
+- [x] Valid MP4 upload succeeds and returns FFprobe metadata.
+- [x] Renamed non-video file / fake MP4 is rejected.
 - [x] Unsupported PDF upload is rejected with HTTP 400.
 - [x] Unauthenticated upload is rejected with HTTP 401.
 
 ### Pending verification
-- [ ] Pull latest FFprobe inspection changes and run `npm install`.
-- [ ] Verify valid MP4 upload now returns FFprobe metadata (format, duration, width, height and codecs).
-- [ ] Verify a renamed non-video file with a video extension is rejected and removed from temporary storage.
-- [ ] Verify corrupted or unsupported video is rejected.
-- [ ] Verify upload size limit rejection (HTTP 413).
-- [ ] Run a production client build and verify responsive dashboard UI.
-- [ ] Add automated auth and media tests.
+- [ ] Pull latest compression changes and run `npm install`.
+- [ ] Submit a valid uploaded video to `POST /api/media/compress` with preset `balanced`.
+- [ ] Poll `GET /api/media/jobs/:jobId` until status is `completed` or `failed`.
+- [ ] Verify the completed MP4 downloads from the authenticated download endpoint and plays correctly.
+- [ ] Verify a second preset (`smaller`) produces a valid MP4.
+- [ ] Verify invalid upload IDs, other users' job IDs, duplicate active jobs and concurrency limit are rejected.
+- [ ] Verify output size and compare it with the source; compression does not guarantee every source becomes smaller.
+- [ ] Connect the compressor UI to upload, preset selection, job polling and download.
+- [ ] Run a production client build and add automated auth/media tests.
 
 ### Pending product work
-- [ ] Add safe FFmpeg compression presets and processing job lifecycle.
-- [ ] Add secure download response and output cleanup.
-- [ ] Connect the compressor UI to the authenticated API.
 - [ ] Video converter and resizer.
 - [ ] Audio enhancement and transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
@@ -78,8 +79,9 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - For production, configure the exact frontend `CLIENT_URL` and HTTPS.
 
 ## Known limitations
-- GitHub source changes have been committed, but this session cannot execute the user's local app or browser. Do not treat new FFprobe inspection as runtime-tested until the local verification checklist passes.
+- The new compression backend is committed but has not been executed in the user's local environment yet. Do not treat compression as verified until the end-to-end tests pass.
+- Compression jobs run in the API process for this first implementation; a dedicated worker/queue and persistent shared storage are needed before production scaling.
 - No production deployment has been performed.
 
 ## Next development task
-Verify FFprobe validation locally. Then implement the first safe FFmpeg compression preset, including job status, output cleanup and authenticated download.
+Run end-to-end tests for asynchronous FFmpeg compression, job status polling and authenticated downloads. Then connect the existing dashboard's Video Compressor card to this API.

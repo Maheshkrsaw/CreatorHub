@@ -143,35 +143,46 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
     throw error;
   }
 
-  const inputPath = path.join(getUserDirectory(userId), uploadId);
-  let fileDetails;
+  const reservationId = `pending:${uploadId}`;
+  activeUploadIds.add(uploadId);
+  activeJobIds.add(reservationId);
   try {
-    fileDetails = await stat(inputPath);
-    if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
-  } catch {
-    const error = new Error('The uploaded video was not found or has expired. Upload it again.');
-    error.statusCode = 404;
+    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    let fileDetails;
+    try {
+      fileDetails = await stat(inputPath);
+      if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
+    } catch {
+      const error = new Error('The uploaded video was not found or has expired. Upload it again.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const inputMetadata = await inspectVideoFile(inputPath);
+    const job = await MediaJob.create({
+      user: userId,
+      type: 'video_compression',
+      sourceUploadId: uploadId,
+      originalName: path.basename(originalName || 'video'),
+      preset,
+      inputMetadata: {
+        durationSeconds: inputMetadata.durationSeconds,
+        width: inputMetadata.width,
+        height: inputMetadata.height,
+        sizeBytes: fileDetails.size,
+      },
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+
+    activeJobIds.delete(reservationId);
+    void processJob(job);
+    return job;
+  } catch (error) {
+    activeUploadIds.delete(uploadId);
     throw error;
+  } finally {
+    activeJobIds.delete(reservationId);
   }
-
-  const inputMetadata = await inspectVideoFile(inputPath);
-  const job = await MediaJob.create({
-    user: userId,
-    type: 'video_compression',
-    sourceUploadId: uploadId,
-    originalName: path.basename(originalName || 'video'),
-    preset,
-    inputMetadata: {
-      durationSeconds: inputMetadata.durationSeconds,
-      width: inputMetadata.width,
-      height: inputMetadata.height,
-      sizeBytes: fileDetails.size,
-    },
-    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-  });
-
-  void processJob(job);
-  return job;
 }
 
 export function isUploadBeingProcessed(uploadId) {

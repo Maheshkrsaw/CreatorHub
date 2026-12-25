@@ -1,6 +1,7 @@
 import { readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { getTempUploadRoot } from '../middleware/uploadVideo.js';
+import { isUploadBeingProcessed } from './videoCompression.js';
 
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -22,7 +23,7 @@ export async function cleanupExpiredUploads() {
     const files = await readdir(userPath, { withFileTypes: true });
 
     for (const file of files) {
-      if (!file.isFile()) continue;
+      if (!file.isFile() || isUploadBeingProcessed(file.name)) continue;
       const filePath = path.join(userPath, file.name);
       try {
         const details = await stat(filePath);

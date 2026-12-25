@@ -42,6 +42,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Limit concurrent compression to two jobs per server process and reject duplicate processing of the same upload.
 - [x] Mark in-flight jobs failed if the server restarts; protect active source files from scheduled temporary cleanup.
 - [x] Temporary job records expire after 24 hours; generated files are removed by temporary-file cleanup.
+- [x] Dashboard Video Compressor UI connected to upload, preset selection, upload progress, job polling, and authenticated download flow.
 
 ### User-confirmed locally
 - [x] Frontend and backend start locally.
@@ -61,7 +62,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] Record source and output file sizes; compression does not guarantee every source becomes smaller.
 - [ ] Verify the second preset (`smaller`) produces a valid MP4.
 - [ ] Verify invalid upload IDs, other users' job IDs, duplicate active jobs and concurrency limit are rejected.
-- [ ] Connect the compressor UI to upload, preset selection, job polling and download.
+- [ ] Verify the integrated Video Compressor UI locally with both Balanced and Smaller presets.
 - [ ] Run a production client build and add automated auth/media tests.
 
 ### Pending product work
@@ -85,4 +86,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - No production deployment has been performed.
 
 ## Next development task
-Connect the existing dashboard's Video Compressor card to the upload, preset selection, job polling and authenticated download APIs.
+Pull the latest UI integration, run the Video Compressor workflow in the browser, fix any UI/API issues, and verify downloaded MP4 playback and file sizes.

@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { mkdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import MediaJob from '../models/MediaJob.js';
 import { getTempUploadRoot } from '../middleware/uploadVideo.js';
+import { inspectVideoFile } from './videoInspection.js';
 
 const PRESETS = {
   balanced: { crf: '28', label: 'Balanced' },
@@ -94,21 +94,17 @@ async function processJob(job) {
     await MediaJob.updateOne({ _id: job._id }, { $set: { status: 'processing', startedAt: new Date() } });
     await runFfmpeg(inputPath, outputPath, PRESETS[job.preset].crf);
     const outputDetails = await stat(outputPath);
-    if (!outputDetails.isFile() || outputDetails.size === 0) {
-      throw new Error('The compression output is empty.');
-    }
+    if (!outputDetails.isFile() || outputDetails.size === 0) throw new Error('The compression output is empty.');
 
     await MediaJob.updateOne(
       { _id: job._id },
-      {
-        $set: {
-          status: 'completed',
-          outputFilename,
-          outputSizeBytes: outputDetails.size,
-          completedAt: new Date(),
-          errorMessage: null,
-        },
-      },
+      { $set: {
+        status: 'completed',
+        outputFilename,
+        outputSizeBytes: outputDetails.size,
+        completedAt: new Date(),
+        errorMessage: null,
+      } },
     );
   } catch (error) {
     await unlink(outputPath).catch(() => {});
@@ -121,7 +117,7 @@ async function processJob(job) {
   }
 }
 
-export async function createCompressionJob({ userId, uploadId, originalName, inputMetadata, preset }) {
+export async function createCompressionJob({ userId, uploadId, originalName, preset }) {
   if (!PRESETS[preset]) {
     const error = new Error('Choose a supported compression preset.');
     error.statusCode = 400;
@@ -134,15 +130,18 @@ export async function createCompressionJob({ userId, uploadId, originalName, inp
   }
 
   const inputPath = path.join(getUserDirectory(userId), uploadId);
+  let fileDetails;
   try {
-    const details = await stat(inputPath);
-    if (!details.isFile() || details.size === 0) throw new Error('empty');
+    fileDetails = await stat(inputPath);
+    if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
   } catch {
     const error = new Error('The uploaded video was not found or has expired. Upload it again.');
     error.statusCode = 404;
     throw error;
   }
 
+  // Re-inspect the server-side file; never trust metadata sent by the browser.
+  const inputMetadata = await inspectVideoFile(inputPath);
   const job = await MediaJob.create({
     user: userId,
     type: 'video_compression',
@@ -153,7 +152,7 @@ export async function createCompressionJob({ userId, uploadId, originalName, inp
       durationSeconds: inputMetadata.durationSeconds,
       width: inputMetadata.width,
       height: inputMetadata.height,
-      sizeBytes: inputMetadata.sizeBytes,
+      sizeBytes: fileDetails.size,
     },
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
   });

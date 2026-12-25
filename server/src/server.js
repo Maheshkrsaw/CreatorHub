@@ -2,10 +2,14 @@ import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase } from './config/database.js';
 import { cleanupExpiredUploads } from './services/tempUploadCleanup.js';
+import { markInterruptedJobs } from './services/videoCompression.js';
 
 async function startServer() {
   try {
-    await connectDatabase();
+    const databaseConnected = await connectDatabase();
+    if (databaseConnected) {
+      await markInterruptedJobs();
+    }
     await cleanupExpiredUploads().catch((error) => {
       console.error('Initial temporary upload cleanup failed:', error.message);
     });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import AuthPanel from './components/AuthPanel.jsx';
+import Dashboard from './components/Dashboard.jsx';
 import { fetchCurrentUser, signOut } from './features/auth/authSlice.js';
 import { ArrowDown, ArrowRight, AudioLines, Check, ChevronRight, Clapperboard, CloudUpload, Command, FileAudio, FileVideo, Menu, Mic2, Scissors, ShieldCheck, Sparkles, WandSparkles, Zap } from 'lucide-react';
 import { api } from './services/api.js';
@@ -24,6 +25,8 @@ function App() {
   const user = useSelector(state => state.auth.user);
   useEffect(() => { api.get('/health').then(() => setHealth('online')).catch(() => setHealth('offline')); }, []);
   useEffect(() => { dispatch(fetchCurrentUser()); }, [dispatch]);
+
+  if (user) return <Dashboard />;
 
   return <div className="min-h-screen overflow-hidden bg-ink text-white">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />

@@ -1,10 +1,12 @@
 import { ArrowUpRight, AudioLines, CheckCircle2, CircleUserRound, Clapperboard, Clock3, FileAudio, FileVideo, LayoutDashboard, LogOut, Mic2, Scissors, Settings2, ShieldCheck, Sparkles, WandSparkles, Zap } from 'lucide-react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { signOut } from '../features/auth/authSlice.js';
+import VideoCompressor from './VideoCompressor.jsx';
 
 const toolGroups = [
   { title: 'Video tools', items: [
-    { name: 'Video compressor', description: 'Reduce file size while keeping quality.', icon: FileVideo, status: 'Coming soon' },
+    { name: 'Video compressor', description: 'Reduce file size while keeping quality.', icon: FileVideo, status: 'Available', available: true },
     { name: 'Video resizer', description: 'Prepare videos for Reels, Shorts and more.', icon: Scissors, status: 'Coming soon' },
     { name: 'Video to MP3', description: 'Extract audio from your video files.', icon: FileAudio, status: 'Coming soon' },
   ]},
@@ -28,6 +30,7 @@ function Metric({ label, value, hint, icon: Icon }) {
 }
 
 export default function Dashboard() {
+  const [activeTool, setActiveTool] = useState(null);
   const dispatch = useDispatch();
   const user = useSelector(state => state.auth.user);
   const usage = user?.usage || {};
@@ -68,10 +71,12 @@ export default function Dashboard() {
             <Metric label="AI requests" value={usage.aiRequests ?? 0} hint="Requests · usage ledger upcoming" icon={Sparkles}/>
           </section>
 
+          {activeTool === 'video-compressor' && <VideoCompressor onClose={() => setActiveTool(null)} />}
+
           <section className="mt-10">
             <div className="flex items-end justify-between gap-4"><div><h2 className="font-display text-xl font-semibold">Your toolkit</h2><p className="mt-1 text-sm text-zinc-500">Choose a workflow to get started.</p></div><span className="text-xs text-zinc-600">8 tools planned</span></div>
             <div className="mt-6 space-y-8">
-              {toolGroups.map(group => <div key={group.title}><h3 className="mb-3 text-xs font-bold tracking-[.16em] text-zinc-500">{group.title.toUpperCase()}</h3><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{group.items.map(({name,description,icon:Icon,status})=><article key={name} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent/20"><div className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-medium text-zinc-500">{status}</span></div><h4 className="mt-5 font-display text-base font-semibold">{name}</h4><p className="mt-1 min-h-10 text-sm leading-5 text-zinc-500">{description}</p><div className="mt-4 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-zinc-600"><Clock3 size={13}/> In development</div></article>)}</div></div>)}
+              {toolGroups.map(group => <div key={group.title}><h3 className="mb-3 text-xs font-bold tracking-[.16em] text-zinc-500">{group.title.toUpperCase()}</h3><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{group.items.map(({name,description,icon:Icon,status,available})=><article key={name} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent/20"><div className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className={"rounded-full border px-2.5 py-1 text-[10px] font-medium " + (available ? "border-accent/20 text-accent" : "border-white/10 text-zinc-500")}>{status}</span></div><h4 className="mt-5 font-display text-base font-semibold">{name}</h4><p className="mt-1 min-h-10 text-sm leading-5 text-zinc-500">{description}</p><div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">{available ? <button type="button" onClick={() => { setActiveTool('video-compressor'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-semibold text-accent transition hover:text-lime-300">Open tool <ArrowUpRight size={13} className="ml-1 inline"/></button> : <div className="flex items-center gap-2 text-xs text-zinc-600"><Clock3 size={13}/> In development</div>}</div></article>)}</div></div>)}
             </div>
           </section>
 

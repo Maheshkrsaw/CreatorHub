@@ -11,7 +11,9 @@ const PRESETS = {
   smaller: { crf: '32', label: 'Smaller file' },
 };
 const MAX_PROCESSING_MS = 2 * 60 * 60 * 1000;
+const MAX_CONCURRENT_JOBS = 2;
 const activeUploadIds = new Set();
+const activeJobIds = new Set();
 
 function getUserDirectory(userId) {
   return path.join(getTempUploadRoot(), String(userId));
@@ -87,6 +89,7 @@ async function processJob(job) {
   const outputFilename = `${job._id}.mp4`;
   const outputPath = path.join(userDirectory, outputFilename);
   activeUploadIds.add(job.sourceUploadId);
+  activeJobIds.add(String(job._id));
 
   try {
     await mkdir(userDirectory, { recursive: true });
@@ -114,6 +117,7 @@ async function processJob(job) {
     ).catch(() => {});
   } finally {
     activeUploadIds.delete(job.sourceUploadId);
+    activeJobIds.delete(String(job._id));
   }
 }
 
@@ -128,6 +132,16 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
     error.statusCode = 400;
     throw error;
   }
+  if (activeJobIds.size >= MAX_CONCURRENT_JOBS) {
+    const error = new Error('The server is busy processing other videos. Please try again shortly.');
+    error.statusCode = 429;
+    throw error;
+  }
+  if (activeUploadIds.has(uploadId)) {
+    const error = new Error('This upload is already being processed.');
+    error.statusCode = 409;
+    throw error;
+  }
 
   const inputPath = path.join(getUserDirectory(userId), uploadId);
   let fileDetails;
@@ -140,7 +154,6 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
     throw error;
   }
 
-  // Re-inspect the server-side file; never trust metadata sent by the browser.
   const inputMetadata = await inspectVideoFile(inputPath);
   const job = await MediaJob.create({
     user: userId,

@@ -1,0 +1,25 @@
+import mongoose from 'mongoose';
+
+const mediaJobSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  type: { type: String, enum: ['video_compression'], required: true },
+  status: { type: String, enum: ['queued', 'processing', 'completed', 'failed'], default: 'queued', index: true },
+  sourceUploadId: { type: String, required: true },
+  originalName: { type: String, required: true },
+  preset: { type: String, enum: ['balanced', 'smaller'], required: true },
+  inputMetadata: {
+    durationSeconds: Number,
+    width: Number,
+    height: Number,
+    sizeBytes: Number,
+  },
+  outputFilename: String,
+  outputSizeBytes: Number,
+  errorMessage: String,
+  startedAt: Date,
+  completedAt: Date,
+  expiresAt: { type: Date, required: true, index: true },
+}, { timestamps: true });
+
+const MediaJob = mongoose.model('MediaJob', mediaJobSchema);
+export default MediaJob;

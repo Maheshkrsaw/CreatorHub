@@ -1,4 +1,6 @@
+import { unlink } from 'node:fs/promises';
 import { getMediaToolchainStatus } from '../services/mediaToolchain.js';
+import { inspectVideoFile } from '../services/videoInspection.js';
 
 export async function getToolchainStatus(req, res, next) {
   try {
@@ -22,24 +24,27 @@ export async function getToolchainStatus(req, res, next) {
 }
 
 export async function uploadVideo(req, res, next) {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'Select a video file to upload.' });
+  }
+
   try {
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'Select a video file to upload.' });
-    }
+    const video = await inspectVideoFile(req.file.path);
 
     return res.status(201).json({
       success: true,
-      message: 'Video uploaded successfully. It is stored temporarily for processing.',
+      message: 'Video uploaded and validated successfully. It is stored temporarily for processing.',
       data: {
         uploadId: req.file.filename,
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,
-        sizeBytes: req.file.size,
         uploadedAt: new Date().toISOString(),
         expiresAfterHours: 24,
+        video,
       },
     });
   } catch (error) {
+    await unlink(req.file.path).catch(() => {});
     next(error);
   }
 }

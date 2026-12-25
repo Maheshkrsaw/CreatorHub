@@ -2,7 +2,7 @@
 
 **Product:** CreatorHub  
 **Tagline:** All-in-One Creator Toolkit – Create, Optimize and Publish Better Content.  
-**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe availability, temporary uploads, upload security checks, and FFprobe content validation have been verified locally by the user. The first asynchronous FFmpeg compression backend is now committed and awaiting local end-to-end testing.
+**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe availability, temporary uploads, upload security checks, FFprobe content validation, and the first asynchronous FFmpeg compression API flow have been verified locally by the user. The upload, compression queue, job polling, and download URL generation all succeeded.
 
 ## Overview
 A MERN SaaS platform for video/audio processing, AI creator utilities, media history/analytics, and Free/Pro plans.
@@ -51,15 +51,16 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Renamed non-video file / fake MP4 is rejected.
 - [x] Unsupported PDF upload is rejected with HTTP 400.
 - [x] Unauthenticated upload is rejected with HTTP 401.
+- [x] Video upload endpoint returns HTTP 201.
+- [x] Compression endpoint returns HTTP 202 and queues a job.
+- [x] Job status endpoint responds successfully during polling.
+- [x] Completed job provides an authenticated download URL.
 
 ### Pending verification
-- [ ] Pull latest compression changes and run `npm install`.
-- [ ] Submit a valid uploaded video to `POST /api/media/compress` with preset `balanced`.
-- [ ] Poll `GET /api/media/jobs/:jobId` until status is `completed` or `failed`.
-- [ ] Verify the completed MP4 downloads from the authenticated download endpoint and plays correctly.
-- [ ] Verify a second preset (`smaller`) produces a valid MP4.
+- [ ] Download the compressed MP4 and confirm it plays correctly.
+- [ ] Record source and output file sizes; compression does not guarantee every source becomes smaller.
+- [ ] Verify the second preset (`smaller`) produces a valid MP4.
 - [ ] Verify invalid upload IDs, other users' job IDs, duplicate active jobs and concurrency limit are rejected.
-- [ ] Verify output size and compare it with the source; compression does not guarantee every source becomes smaller.
 - [ ] Connect the compressor UI to upload, preset selection, job polling and download.
 - [ ] Run a production client build and add automated auth/media tests.
 
@@ -79,9 +80,9 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - For production, configure the exact frontend `CLIENT_URL` and HTTPS.
 
 ## Known limitations
-- The new compression backend is committed but has not been executed in the user's local environment yet. Do not treat compression as verified until the end-to-end tests pass.
+- Compression API smoke test passed locally, but final downloaded-file playback and size comparison are still pending confirmation.
 - Compression jobs run in the API process for this first implementation; a dedicated worker/queue and persistent shared storage are needed before production scaling.
 - No production deployment has been performed.
 
 ## Next development task
-Run end-to-end tests for asynchronous FFmpeg compression, job status polling and authenticated downloads. Then connect the existing dashboard's Video Compressor card to this API.
+Connect the existing dashboard's Video Compressor card to the upload, preset selection, job polling and authenticated download APIs.

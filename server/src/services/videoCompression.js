@@ -1,0 +1,178 @@
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdir, stat, unlink } from 'node:fs/promises';
+import path from 'node:path';
+import ffmpegPath from 'ffmpeg-static';
+import MediaJob from '../models/MediaJob.js';
+import { getTempUploadRoot } from '../middleware/uploadVideo.js';
+
+const PRESETS = {
+  balanced: { crf: '28', label: 'Balanced' },
+  smaller: { crf: '32', label: 'Smaller file' },
+};
+const MAX_PROCESSING_MS = 2 * 60 * 60 * 1000;
+const activeUploadIds = new Set();
+
+function getUserDirectory(userId) {
+  return path.join(getTempUploadRoot(), String(userId));
+}
+
+function isSafeUploadId(uploadId) {
+  return typeof uploadId === 'string'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg|3gp)$/i.test(uploadId);
+}
+
+function runFfmpeg(inputPath, outputPath, crf) {
+  return new Promise((resolve, reject) => {
+    if (!ffmpegPath) {
+      const error = new Error('Video compression is unavailable on this server.');
+      error.statusCode = 503;
+      return reject(error);
+    }
+
+    const args = [
+      '-hide_banner', '-nostdin', '-y',
+      '-i', inputPath,
+      '-map', '0:v:0',
+      '-map', '0:a?',
+      '-c:v', 'libx264',
+      '-preset', 'medium',
+      '-crf', crf,
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-movflags', '+faststart',
+      '-threads', '2',
+      '-f', 'mp4',
+      outputPath,
+    ];
+
+    const child = spawn(ffmpegPath, args, { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      callback(value);
+    };
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      const error = new Error('Video compression exceeded the two-hour processing limit.');
+      error.statusCode = 422;
+      finish(reject, error);
+    }, MAX_PROCESSING_MS);
+
+    child.stderr.on('data', (chunk) => {
+      if (stderr.length < 12000) stderr += chunk.toString();
+    });
+    child.on('error', () => {
+      const error = new Error('The video compression process could not start.');
+      error.statusCode = 503;
+      finish(reject, error);
+    });
+    child.on('close', (code) => {
+      if (code === 0) return finish(resolve);
+      const error = new Error('Video compression failed. Try another video or preset.');
+      error.statusCode = 422;
+      error.cause = stderr.slice(-2000);
+      finish(reject, error);
+    });
+  });
+}
+
+async function processJob(job) {
+  const userDirectory = getUserDirectory(job.user);
+  const inputPath = path.join(userDirectory, job.sourceUploadId);
+  const outputFilename = `${job._id}.mp4`;
+  const outputPath = path.join(userDirectory, outputFilename);
+  activeUploadIds.add(job.sourceUploadId);
+
+  try {
+    await mkdir(userDirectory, { recursive: true });
+    await stat(inputPath);
+    await MediaJob.updateOne({ _id: job._id }, { $set: { status: 'processing', startedAt: new Date() } });
+    await runFfmpeg(inputPath, outputPath, PRESETS[job.preset].crf);
+    const outputDetails = await stat(outputPath);
+    if (!outputDetails.isFile() || outputDetails.size === 0) {
+      throw new Error('The compression output is empty.');
+    }
+
+    await MediaJob.updateOne(
+      { _id: job._id },
+      {
+        $set: {
+          status: 'completed',
+          outputFilename,
+          outputSizeBytes: outputDetails.size,
+          completedAt: new Date(),
+          errorMessage: null,
+        },
+      },
+    );
+  } catch (error) {
+    await unlink(outputPath).catch(() => {});
+    await MediaJob.updateOne(
+      { _id: job._id },
+      { $set: { status: 'failed', errorMessage: error.statusCode === 503 ? error.message : 'Compression failed. Please try again with a supported video.' } },
+    ).catch(() => {});
+  } finally {
+    activeUploadIds.delete(job.sourceUploadId);
+  }
+}
+
+export async function createCompressionJob({ userId, uploadId, originalName, inputMetadata, preset }) {
+  if (!PRESETS[preset]) {
+    const error = new Error('Choose a supported compression preset.');
+    error.statusCode = 400;
+    throw error;
+  }
+  if (!isSafeUploadId(uploadId)) {
+    const error = new Error('The uploaded video reference is invalid. Upload the video again.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const inputPath = path.join(getUserDirectory(userId), uploadId);
+  try {
+    const details = await stat(inputPath);
+    if (!details.isFile() || details.size === 0) throw new Error('empty');
+  } catch {
+    const error = new Error('The uploaded video was not found or has expired. Upload it again.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const job = await MediaJob.create({
+    user: userId,
+    type: 'video_compression',
+    sourceUploadId: uploadId,
+    originalName: path.basename(originalName || 'video'),
+    preset,
+    inputMetadata: {
+      durationSeconds: inputMetadata.durationSeconds,
+      width: inputMetadata.width,
+      height: inputMetadata.height,
+      sizeBytes: inputMetadata.sizeBytes,
+    },
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+  });
+
+  void processJob(job);
+  return job;
+}
+
+export function isUploadBeingProcessed(uploadId) {
+  return activeUploadIds.has(uploadId);
+}
+
+export async function markInterruptedJobs() {
+  await MediaJob.updateMany(
+    { status: { $in: ['queued', 'processing'] } },
+    { $set: { status: 'failed', errorMessage: 'The server restarted before this job finished. Please submit it again.' } },
+  );
+}
+
+export function getCompressionPresetOptions() {
+  return Object.entries(PRESETS).map(([value, preset]) => ({ value, label: preset.label }));
+}

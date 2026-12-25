@@ -18,7 +18,7 @@ const mediaJobSchema = new mongoose.Schema({
   errorMessage: String,
   startedAt: Date,
   completedAt: Date,
-  expiresAt: { type: Date, required: true, index: true },
+  expiresAt: { type: Date, required: true, expires: 0 },
 }, { timestamps: true });
 
 const MediaJob = mongoose.model('MediaJob', mediaJobSchema);

@@ -1,6 +1,18 @@
-import { unlink } from 'node:fs/promises';
+import mongoose from 'mongoose';
+import { unlink, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { z } from 'zod';
+import MediaJob from '../models/MediaJob.js';
+import { getTempUploadRoot } from '../middleware/uploadVideo.js';
 import { getMediaToolchainStatus } from '../services/mediaToolchain.js';
 import { inspectVideoFile } from '../services/videoInspection.js';
+import { createCompressionJob } from '../services/videoCompression.js';
+
+const compressionSchema = z.object({
+  uploadId: z.string().min(1).max(100),
+  originalName: z.string().max(255).optional(),
+  preset: z.enum(['balanced', 'smaller']),
+});
 
 export async function getToolchainStatus(req, res, next) {
   try {
@@ -12,12 +24,7 @@ export async function getToolchainStatus(req, res, next) {
         data: status,
       });
     }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Media processing tools are ready.',
-      data: status,
-    });
+    return res.status(200).json({ success: true, message: 'Media processing tools are ready.', data: status });
   } catch (error) {
     next(error);
   }
@@ -27,10 +34,8 @@ export async function uploadVideo(req, res, next) {
   if (!req.file) {
     return res.status(400).json({ success: false, message: 'Select a video file to upload.' });
   }
-
   try {
     const video = await inspectVideoFile(req.file.path);
-
     return res.status(201).json({
       success: true,
       message: 'Video uploaded and validated successfully. It is stored temporarily for processing.',
@@ -45,6 +50,92 @@ export async function uploadVideo(req, res, next) {
     });
   } catch (error) {
     await unlink(req.file.path).catch(() => {});
+    next(error);
+  }
+}
+
+export async function startVideoCompression(req, res, next) {
+  try {
+    const parsed = compressionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: 'Provide a valid uploadId and compression preset.' });
+    }
+    const job = await createCompressionJob({
+      userId: req.user._id,
+      uploadId: parsed.data.uploadId,
+      originalName: parsed.data.originalName,
+      preset: parsed.data.preset,
+    });
+    return res.status(202).json({
+      success: true,
+      message: 'Video compression has been queued.',
+      data: {
+        jobId: job._id,
+        status: job.status,
+        preset: job.preset,
+        statusUrl: `/api/media/jobs/${job._id}`,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMediaJob(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.jobId)) {
+      return res.status(400).json({ success: false, message: 'Invalid processing job ID.' });
+    }
+    const job = await MediaJob.findOne({ _id: req.params.jobId, user: req.user._id }).lean();
+    if (!job) return res.status(404).json({ success: false, message: 'Processing job not found.' });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        jobId: job._id,
+        type: job.type,
+        status: job.status,
+        preset: job.preset,
+        originalName: job.originalName,
+        input: job.inputMetadata,
+        output: job.status === 'completed' ? { sizeBytes: job.outputSizeBytes, downloadUrl: `/api/media/jobs/${job._id}/download` } : null,
+        errorMessage: job.errorMessage ?? null,
+        createdAt: job.createdAt,
+        startedAt: job.startedAt ?? null,
+        completedAt: job.completedAt ?? null,
+        expiresAt: job.expiresAt,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function downloadMediaJob(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.jobId)) {
+      return res.status(400).json({ success: false, message: 'Invalid processing job ID.' });
+    }
+    const job = await MediaJob.findOne({ _id: req.params.jobId, user: req.user._id }).lean();
+    if (!job) return res.status(404).json({ success: false, message: 'Processing job not found.' });
+    if (job.status !== 'completed' || !job.outputFilename) {
+      return res.status(409).json({ success: false, message: 'The compressed video is not ready to download.' });
+    }
+
+    const userDirectory = path.join(getTempUploadRoot(), String(req.user._id));
+    const outputPath = path.join(userDirectory, job.outputFilename);
+    try {
+      const details = await stat(outputPath);
+      if (!details.isFile()) throw new Error('not-file');
+    } catch {
+      return res.status(410).json({ success: false, message: 'The compressed file has expired. Please process the video again.' });
+    }
+
+    const safeBaseName = path.parse(job.originalName || 'video').name.replace(/[^a-z0-9-_]/gi, '-').slice(0, 80) || 'video';
+    return res.download(outputPath, `${safeBaseName}-compressed.mp4`, (error) => {
+      if (error && !res.headersSent) next(error);
+    });
+  } catch (error) {
     next(error);
   }
 }

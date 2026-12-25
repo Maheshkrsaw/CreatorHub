@@ -2,7 +2,7 @@
 
 **Product:** CreatorHub  
 **Tagline:** All-in-One Creator Toolkit – Create, Optimize and Publish Better Content.  
-**Status:** Foundation and first authentication slice committed to GitHub. User confirmed both local apps start; new authentication code still requires local dependency installation and runtime verification.
+**Status:** Authentication and MongoDB persistence verified by the user locally. Authenticated dashboard shell and account usage fields have been added to GitHub; dashboard still needs local build and browser verification.
 
 ## Overview
 A MERN SaaS platform for video/audio processing, AI creator utilities, media history/analytics, and Free/Pro plans.
@@ -41,12 +41,15 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 
 ### Pending verification
 - [ ] Run `npm install` after the new `cookie-parser` dependency was added.
-- [ ] Verify registration, login, refresh/session persistence, and logout against a running MongoDB.
+- [x] User verified registration/login and MongoDB user records are being persisted.
+- [ ] Re-test refresh/session persistence and logout after dashboard integration.
+- [ ] Run a production client build and verify responsive dashboard UI.
 - [ ] Verify responsive auth UI and browser cookie behavior.
 - [ ] Add automated auth tests.
 
 ### Pending product work
-- [ ] Dashboard and usage ledger.
+- [x] Authenticated dashboard shell with account details, tool catalogue and plan/usage summary fields.
+- [ ] Usage ledger events, limits and server-side enforcement.
 - [ ] Media upload/storage pipeline.
 - [ ] Video compressor, converter and resizer.
 - [ ] Audio enhancement and transcription.
@@ -66,4 +69,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - No production deployment has been performed.
 
 ## Next development task
-User installs the added dependency and verifies register/login/session/logout locally. Then build the authenticated dashboard shell and usage-account foundation.
+User verifies the authenticated dashboard locally. Then implement the first real media workflow: secure upload/storage pipeline followed by the video compressor.

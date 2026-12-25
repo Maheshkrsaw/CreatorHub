@@ -20,3 +20,26 @@ export async function getToolchainStatus(req, res, next) {
     next(error);
   }
 }
+
+export async function uploadVideo(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Select a video file to upload.' });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Video uploaded successfully. It is stored temporarily for processing.',
+      data: {
+        uploadId: req.file.filename,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        sizeBytes: req.file.size,
+        uploadedAt: new Date().toISOString(),
+        expiresAfterHours: 24,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}

@@ -37,7 +37,19 @@ function issueSession(user, res) {
   });
 }
 function publicUser(user) {
-  return { id: user._id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt };
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    plan: user.plan || 'free',
+    usage: {
+      videoMinutesProcessed: user.usage?.videoMinutesProcessed ?? 0,
+      audioMinutesProcessed: user.usage?.audioMinutesProcessed ?? 0,
+      aiRequests: user.usage?.aiRequests ?? 0,
+    },
+    createdAt: user.createdAt,
+  };
 }
 
 export async function register(req, res, next) {

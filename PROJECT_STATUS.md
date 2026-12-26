@@ -71,7 +71,8 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] Complete security review and production deployment.
 
 ### Pending product work
-- [x] Video resizer implementation (local verification pending).\n- [x] Video-to-MP3 converter implementation (local verification pending).
+- [x] Video resizer implementation (local verification pending).
+- [x] Video-to-MP3 converter implementation (local verification pending).
 - [x] Audio enhancement implementation (local verification pending).
 - [ ] Audio transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.

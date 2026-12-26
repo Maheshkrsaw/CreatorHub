@@ -4,6 +4,7 @@ import path from 'node:path';
 import ffmpegPath from 'ffmpeg-static';
 import MediaJob from '../models/MediaJob.js';
 import { getTempUploadRoot } from '../middleware/uploadVideo.js';
+import { inspectAudioFile } from './audioInspection.js';
 import { inspectVideoFile } from './videoInspection.js';
 
 const PRESETS = {
@@ -38,12 +39,14 @@ function runFfmpeg(inputPath, outputPath, job) {
     }
 
     const isAudioExtraction = job.type === 'video_to_mp3';
+    const isAudioEnhancement = job.type === 'audio_enhancement';
     const args = [
       '-hide_banner', '-nostdin', '-y',
       '-i', inputPath,
-      ...(isAudioExtraction ? [
+      ...(isAudioExtraction || isAudioEnhancement ? [
         '-map', '0:a:0',
         '-vn',
+        ...(isAudioEnhancement ? ['-af', 'highpass=f=80,lowpass=f=12000,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11'] : []),
         '-c:a', 'libmp3lame',
         '-b:a', '192k',
         '-threads', '2',
@@ -104,7 +107,7 @@ function runFfmpeg(inputPath, outputPath, job) {
 async function processJob(job) {
   const userDirectory = getUserDirectory(job.user);
   const inputPath = path.join(userDirectory, job.sourceUploadId);
-  const outputExtension = job.type === 'video_to_mp3' ? 'mp3' : 'mp4';
+  const outputExtension = ['video_to_mp3', 'audio_enhancement'].includes(job.type) ? 'mp3' : 'mp4';
   const outputFilename = `${job._id}.${outputExtension}`;
   const outputPath = path.join(userDirectory, outputFilename);
   activeUploadIds.add(job.sourceUploadId);
@@ -113,6 +116,7 @@ async function processJob(job) {
   try {
     await mkdir(userDirectory, { recursive: true });
     await stat(inputPath);
+    if (job.type === 'audio_enhancement') await inspectAudioFile(inputPath);
     await MediaJob.updateOne({ _id: job._id }, { $set: { status: 'processing', startedAt: new Date() } });
     await runFfmpeg(inputPath, outputPath, job);
     const outputDetails = await stat(outputPath);
@@ -132,7 +136,7 @@ async function processJob(job) {
     await unlink(outputPath).catch(() => {});
     await MediaJob.updateOne(
       { _id: job._id },
-      { $set: { status: 'failed', errorMessage: error.statusCode === 503 ? error.message : 'Compression failed. Please try again with a supported video.' } },
+      { $set: { status: 'failed', errorMessage: error.statusCode === 503 ? error.message : job.type === 'audio_enhancement' ? 'Audio enhancement failed. Please try another audio file.' : job.type === 'video_to_mp3' ? 'Audio extraction failed. Please try again with a video that contains an audio track.' : 'Video processing failed. Please try again with a supported video.' } },
     ).catch(() => {});
   } finally {
     activeUploadIds.delete(job.sourceUploadId);
@@ -321,6 +325,64 @@ export async function createAudioExtractionJob({ userId, uploadId, originalName 
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
 
+    activeJobIds.delete(reservationId);
+    void processJob(job);
+    return job;
+  } catch (error) {
+    activeUploadIds.delete(uploadId);
+    throw error;
+  } finally {
+    activeJobIds.delete(reservationId);
+  }
+}
+
+export async function createAudioEnhancementJob({ userId, uploadId, originalName }) {
+  if (!isSafeUploadId(uploadId)) {
+    const error = new Error('The uploaded audio reference is invalid. Upload the audio again.');
+    error.statusCode = 400;
+    throw error;
+  }
+  if (activeJobIds.size >= MAX_CONCURRENT_JOBS) {
+    const error = new Error('The server is busy processing other media. Please try again shortly.');
+    error.statusCode = 429;
+    throw error;
+  }
+  if (activeUploadIds.has(uploadId)) {
+    const error = new Error('This upload is already being processed.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const reservationId = `pending:${uploadId}`;
+  activeUploadIds.add(uploadId);
+  activeJobIds.add(reservationId);
+  try {
+    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    let fileDetails;
+    try {
+      fileDetails = await stat(inputPath);
+      if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
+    } catch {
+      const error = new Error('The uploaded audio was not found or has expired. Upload it again.');
+      error.statusCode = 404;
+      throw error;
+    }
+    const metadata = await inspectAudioFile(inputPath);
+    const job = await MediaJob.create({
+      user: userId,
+      type: 'audio_enhancement',
+      sourceUploadId: uploadId,
+      originalName: path.basename(originalName || 'audio'),
+      preset: 'clean_voice',
+      inputMetadata: {
+        durationSeconds: metadata.durationSeconds,
+        sizeBytes: fileDetails.size,
+        audioCodec: metadata.audioCodec,
+        sampleRate: metadata.sampleRate,
+        channels: metadata.channels,
+      },
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
     activeJobIds.delete(reservationId);
     void processJob(job);
     return job;

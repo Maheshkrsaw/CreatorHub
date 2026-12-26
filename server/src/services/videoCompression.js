@@ -10,6 +10,11 @@ const PRESETS = {
   balanced: { crf: '28', label: 'Balanced' },
   smaller: { crf: '32', label: 'Smaller file' },
 };
+const RESIZE_PRESETS = {
+  portrait: { width: 1080, height: 1920 },
+  square: { width: 1080, height: 1080 },
+  landscape: { width: 1920, height: 1080 },
+};
 const MAX_PROCESSING_MS = 2 * 60 * 60 * 1000;
 const MAX_CONCURRENT_JOBS = 2;
 const activeUploadIds = new Set();
@@ -24,7 +29,7 @@ function isSafeUploadId(uploadId) {
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg|3gp)$/i.test(uploadId);
 }
 
-function runFfmpeg(inputPath, outputPath, crf) {
+function runFfmpeg(inputPath, outputPath, job) {
   return new Promise((resolve, reject) => {
     if (!ffmpegPath) {
       const error = new Error('Video compression is unavailable on this server.');
@@ -37,9 +42,12 @@ function runFfmpeg(inputPath, outputPath, crf) {
       '-i', inputPath,
       '-map', '0:v:0',
       '-map', '0:a?',
+      ...(job.type === 'video_resizing' ? [
+        '-vf', (() => { const { width, height } = RESIZE_PRESETS[job.preset]; return `scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black`; })(),
+      ] : []),
       '-c:v', 'libx264',
       '-preset', 'medium',
-      '-crf', crf,
+      '-crf', job.type === 'video_resizing' ? '23' : PRESETS[job.preset].crf,
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac',
       '-b:a', '128k',
@@ -95,7 +103,7 @@ async function processJob(job) {
     await mkdir(userDirectory, { recursive: true });
     await stat(inputPath);
     await MediaJob.updateOne({ _id: job._id }, { $set: { status: 'processing', startedAt: new Date() } });
-    await runFfmpeg(inputPath, outputPath, PRESETS[job.preset].crf);
+    await runFfmpeg(inputPath, outputPath, job);
     const outputDetails = await stat(outputPath);
     if (!outputDetails.isFile() || outputDetails.size === 0) throw new Error('The compression output is empty.');
 
@@ -174,6 +182,68 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
 
+    activeJobIds.delete(reservationId);
+    void processJob(job);
+    return job;
+  } catch (error) {
+    activeUploadIds.delete(uploadId);
+    throw error;
+  } finally {
+    activeJobIds.delete(reservationId);
+  }
+}
+
+export async function createResizeJob({ userId, uploadId, originalName, preset }) {
+  if (!RESIZE_PRESETS[preset]) {
+    const error = new Error('Choose a supported output aspect ratio.');
+    error.statusCode = 400;
+    throw error;
+  }
+  if (!isSafeUploadId(uploadId)) {
+    const error = new Error('The uploaded video reference is invalid. Upload the video again.');
+    error.statusCode = 400;
+    throw error;
+  }
+  if (activeJobIds.size >= MAX_CONCURRENT_JOBS) {
+    const error = new Error('The server is busy processing other videos. Please try again shortly.');
+    error.statusCode = 429;
+    throw error;
+  }
+  if (activeUploadIds.has(uploadId)) {
+    const error = new Error('This upload is already being processed.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const reservationId = `pending:${uploadId}`;
+  activeUploadIds.add(uploadId);
+  activeJobIds.add(reservationId);
+  try {
+    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    let fileDetails;
+    try {
+      fileDetails = await stat(inputPath);
+      if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
+    } catch {
+      const error = new Error('The uploaded video was not found or has expired. Upload it again.');
+      error.statusCode = 404;
+      throw error;
+    }
+    const inputMetadata = await inspectVideoFile(inputPath);
+    const job = await MediaJob.create({
+      user: userId,
+      type: 'video_resizing',
+      sourceUploadId: uploadId,
+      originalName: path.basename(originalName || 'video'),
+      preset,
+      inputMetadata: {
+        durationSeconds: inputMetadata.durationSeconds,
+        width: inputMetadata.width,
+        height: inputMetadata.height,
+        sizeBytes: fileDetails.size,
+      },
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
     activeJobIds.delete(reservationId);
     void processJob(job);
     return job;

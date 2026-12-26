@@ -8,7 +8,7 @@ const templates = [
 ];
 
 function wrapText(ctx, text, maxWidth) {
-  const words = text.trim().split(/\\s+/).filter(Boolean);
+  const words = text.trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let line = '';
   words.forEach(word => {

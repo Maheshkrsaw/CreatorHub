@@ -32,28 +32,38 @@ function isSafeUploadId(uploadId) {
 function runFfmpeg(inputPath, outputPath, job) {
   return new Promise((resolve, reject) => {
     if (!ffmpegPath) {
-      const error = new Error('Video compression is unavailable on this server.');
+      const error = new Error('Media processing is unavailable on this server.');
       error.statusCode = 503;
       return reject(error);
     }
 
+    const isAudioExtraction = job.type === 'video_to_mp3';
     const args = [
       '-hide_banner', '-nostdin', '-y',
       '-i', inputPath,
-      '-map', '0:v:0',
-      '-map', '0:a?',
-      ...(job.type === 'video_resizing' ? [
-        '-vf', (() => { const { width, height } = RESIZE_PRESETS[job.preset]; return `scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black`; })(),
-      ] : []),
-      '-c:v', 'libx264',
-      '-preset', 'medium',
-      '-crf', job.type === 'video_resizing' ? '23' : PRESETS[job.preset].crf,
-      '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac',
-      '-b:a', '128k',
-      '-movflags', '+faststart',
+      ...(isAudioExtraction ? [
+        '-map', '0:a:0',
+        '-vn',
+        '-c:a', 'libmp3lame',
+        '-b:a', '192k',
+        '-f', 'mp3',
+      ] : [
+        '-map', '0:v:0',
+        '-map', '0:a?',
+        ...(job.type === 'video_resizing' ? [
+          '-vf', (() => { const { width, height } = RESIZE_PRESETS[job.preset]; return `scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black`; })(),
+        ] : []),
+        '-c:v', 'libx264',
+        '-preset', 'medium',
+        '-crf', job.type === 'video_resizing' ? '23' : PRESETS[job.preset].crf,
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        '-movflags', '+faststart',
+        '-threads', '2',
+        '-f', 'mp4',
+      ]),
       '-threads', '2',
-      '-f', 'mp4',
       outputPath,
     ];
 
@@ -68,7 +78,7 @@ function runFfmpeg(inputPath, outputPath, job) {
     };
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
-      const error = new Error('Video compression exceeded the two-hour processing limit.');
+      const error = new Error('Media processing exceeded the two-hour processing limit.');
       error.statusCode = 422;
       finish(reject, error);
     }, MAX_PROCESSING_MS);
@@ -77,13 +87,13 @@ function runFfmpeg(inputPath, outputPath, job) {
       if (stderr.length < 12000) stderr += chunk.toString();
     });
     child.on('error', () => {
-      const error = new Error('The video compression process could not start.');
+      const error = new Error('The media processing process could not start.');
       error.statusCode = 503;
       finish(reject, error);
     });
     child.on('close', (code) => {
       if (code === 0) return finish(resolve);
-      const error = new Error('Video compression failed. Try another video or preset.');
+      const error = new Error(isAudioExtraction ? 'Audio extraction failed. Try another video.' : 'Video processing failed. Try another video or preset.');
       error.statusCode = 422;
       error.cause = stderr.slice(-2000);
       finish(reject, error);
@@ -94,7 +104,8 @@ function runFfmpeg(inputPath, outputPath, job) {
 async function processJob(job) {
   const userDirectory = getUserDirectory(job.user);
   const inputPath = path.join(userDirectory, job.sourceUploadId);
-  const outputFilename = `${job._id}.mp4`;
+  const outputExtension = job.type === 'video_to_mp3' ? 'mp3' : 'mp4';
+  const outputFilename = `${job._id}.${outputExtension}`;
   const outputPath = path.join(userDirectory, outputFilename);
   activeUploadIds.add(job.sourceUploadId);
   activeJobIds.add(String(job._id));
@@ -105,7 +116,7 @@ async function processJob(job) {
     await MediaJob.updateOne({ _id: job._id }, { $set: { status: 'processing', startedAt: new Date() } });
     await runFfmpeg(inputPath, outputPath, job);
     const outputDetails = await stat(outputPath);
-    if (!outputDetails.isFile() || outputDetails.size === 0) throw new Error('The compression output is empty.');
+    if (!outputDetails.isFile() || outputDetails.size === 0) throw new Error('The processed output is empty.');
 
     await MediaJob.updateOne(
       { _id: job._id },
@@ -244,6 +255,71 @@ export async function createResizeJob({ userId, uploadId, originalName, preset }
       },
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
+    activeJobIds.delete(reservationId);
+    void processJob(job);
+    return job;
+  } catch (error) {
+    activeUploadIds.delete(uploadId);
+    throw error;
+  } finally {
+    activeJobIds.delete(reservationId);
+  }
+}
+
+export async function createAudioExtractionJob({ userId, uploadId, originalName }) {
+  if (!isSafeUploadId(uploadId)) {
+    const error = new Error('The uploaded video reference is invalid. Upload the video again.');
+    error.statusCode = 400;
+    throw error;
+  }
+  if (activeJobIds.size >= MAX_CONCURRENT_JOBS) {
+    const error = new Error('The server is busy processing other videos. Please try again shortly.');
+    error.statusCode = 429;
+    throw error;
+  }
+  if (activeUploadIds.has(uploadId)) {
+    const error = new Error('This upload is already being processed.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const reservationId = `pending:${uploadId}`;
+  activeUploadIds.add(uploadId);
+  activeJobIds.add(reservationId);
+  try {
+    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    let fileDetails;
+    try {
+      fileDetails = await stat(inputPath);
+      if (!fileDetails.isFile() || fileDetails.size === 0) throw new Error('empty');
+    } catch {
+      const error = new Error('The uploaded video was not found or has expired. Upload it again.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const inputMetadata = await inspectVideoFile(inputPath);
+    if (!inputMetadata.audioCodec) {
+      const error = new Error('This video does not contain an audio track to extract.');
+      error.statusCode = 422;
+      throw error;
+    }
+
+    const job = await MediaJob.create({
+      user: userId,
+      type: 'video_to_mp3',
+      sourceUploadId: uploadId,
+      originalName: path.basename(originalName || 'video'),
+      preset: 'mp3',
+      inputMetadata: {
+        durationSeconds: inputMetadata.durationSeconds,
+        width: inputMetadata.width,
+        height: inputMetadata.height,
+        sizeBytes: fileDetails.size,
+      },
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+
     activeJobIds.delete(reservationId);
     void processJob(job);
     return job;

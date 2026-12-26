@@ -6,9 +6,12 @@ import {
   startVideoCompression,
   startVideoResize,
   startVideoToMp3,
+  startAudioEnhancement,
+  uploadAudio,
   uploadVideo,
 } from '../controllers/mediaController.js';
 import { receiveVideoUpload } from '../middleware/uploadVideo.js';
+import { receiveAudioUpload } from '../middleware/uploadAudio.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = Router();
@@ -16,6 +19,8 @@ const router = Router();
 router.use(requireAuth);
 router.get('/toolchain-status', getToolchainStatus);
 router.post('/uploads', receiveVideoUpload, uploadVideo);
+router.post('/audio/uploads', receiveAudioUpload, uploadAudio);
+router.post('/audio/enhance', startAudioEnhancement);
 router.post('/compress', startVideoCompression);
 router.post('/resize', startVideoResize);
 router.post('/to-mp3', startVideoToMp3);

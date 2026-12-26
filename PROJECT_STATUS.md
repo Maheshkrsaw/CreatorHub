@@ -49,7 +49,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video Compressor and Video Resizer completed-result preview players with Recreate and Download actions.
 - [x] Dashboard Video-to-MP3 UI with upload progress, job polling, audio preview, Recreate and MP3 download.
 - [x] Dashboard Audio Enhancer UI with audio preview, Recreate and enhanced MP3 download.
-- [x] Browser-based Thumbnail Maker with live 1280×720 canvas preview, optional local background image, editable title/subtitle, layout and color controls, and PNG export.
+- [x] Browser-based Thumbnail Maker with live 1280×720 canvas preview, optional local background image, editable title/subtitle, 9 layout variations, 4 typography choices, color controls, and PNG export.
 - [ ] Audio to Text — Coming Soon (planned for a future release; requires a paid transcription API).
 
 ### User-confirmed locally
@@ -68,7 +68,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] Test Video Resizer locally for all three aspect-ratio presets and verify output dimensions/playback.
 - [ ] Verify preview playback and Recreate flow in both Video Compressor and Video Resizer.
 - [ ] Verify invalid upload IDs, cross-user job access, duplicate active jobs and concurrency-limit behavior with dedicated tests.
-- [ ] Test Thumbnail Maker title/subtitle editing, background image upload, all layouts, color controls, reset and PNG export in the browser.
+- [ ] Test Thumbnail Maker title/subtitle editing, background image upload, all 9 layouts, 4 typography choices, color controls, reset and PNG export in the browser.
 - [ ] Add persistent shared storage and a dedicated worker/queue before production scaling.
 - [ ] Add usage ledger events and enforce plan limits server-side.
 - [ ] Complete security review and production deployment.

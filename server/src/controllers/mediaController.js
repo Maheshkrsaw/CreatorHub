@@ -6,7 +6,9 @@ import MediaJob from '../models/MediaJob.js';
 import { getTempUploadRoot } from '../middleware/uploadVideo.js';
 import { getMediaToolchainStatus } from '../services/mediaToolchain.js';
 import { inspectVideoFile } from '../services/videoInspection.js';
-import { createAudioExtractionJob, createCompressionJob, createResizeJob } from '../services/videoCompression.js';
+import { createAudioEnhancementJob, createAudioExtractionJob, createCompressionJob, createResizeJob } from '../services/videoCompression.js';
+import { receiveAudioUpload } from '../middleware/uploadAudio.js';
+import { inspectAudioFile } from '../services/audioInspection.js';
 
 const compressionSchema = z.object({
   uploadId: z.string().min(1).max(100),
@@ -46,6 +48,28 @@ export async function uploadVideo(req, res, next) {
         uploadedAt: new Date().toISOString(),
         expiresAfterHours: 24,
         video,
+      },
+    });
+  } catch (error) {
+    await unlink(req.file.path).catch(() => {});
+    next(error);
+  }
+}
+
+export async function uploadAudio(req, res, next) {
+  if (!req.file) return res.status(400).json({ success: false, message: 'Select an audio file to upload.' });
+  try {
+    const audio = await inspectAudioFile(req.file.path);
+    return res.status(201).json({
+      success: true,
+      message: 'Audio uploaded and validated successfully.',
+      data: {
+        uploadId: req.file.filename,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        uploadedAt: new Date().toISOString(),
+        expiresAfterHours: 24,
+        audio,
       },
     });
   } catch (error) {
@@ -142,6 +166,28 @@ export async function startVideoToMp3(req, res, next) {
   }
 }
 
+export async function startAudioEnhancement(req, res, next) {
+  try {
+    const parsed = z.object({
+      uploadId: z.string().min(1).max(120),
+      originalName: z.string().max(255).optional(),
+    }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ success: false, message: 'Provide a valid uploaded audio reference.' });
+    const job = await createAudioEnhancementJob({
+      userId: req.user._id,
+      uploadId: parsed.data.uploadId,
+      originalName: parsed.data.originalName,
+    });
+    return res.status(202).json({
+      success: true,
+      message: 'Audio enhancement has been queued.',
+      data: { jobId: job._id, status: job.status, preset: job.preset, statusUrl: `/api/media/jobs/${job._id}` },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getMediaJob(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.jobId)) {
@@ -193,8 +239,8 @@ export async function downloadMediaJob(req, res, next) {
     }
 
     const safeBaseName = path.parse(job.originalName || 'video').name.replace(/[^a-z0-9-_]/gi, '-').slice(0, 80) || 'video';
-    const isAudio = job.type === 'video_to_mp3';
-    const suffix = isAudio ? 'audio' : job.type === 'video_resizing' ? 'resized' : 'compressed';
+    const isAudio = ['video_to_mp3', 'audio_enhancement'].includes(job.type);
+    const suffix = job.type === 'audio_enhancement' ? 'enhanced' : isAudio ? 'audio' : job.type === 'video_resizing' ? 'resized' : 'compressed';
     const extension = isAudio ? 'mp3' : 'mp4';
     return res.download(outputPath, `${safeBaseName}-${suffix}.${extension}`, (error) => {
       if (error && !res.headersSent) next(error);

@@ -6,7 +6,7 @@ import MediaJob from '../models/MediaJob.js';
 import { getTempUploadRoot } from '../middleware/uploadVideo.js';
 import { getMediaToolchainStatus } from '../services/mediaToolchain.js';
 import { inspectVideoFile } from '../services/videoInspection.js';
-import { createCompressionJob } from '../services/videoCompression.js';
+import { createCompressionJob, createResizeJob } from '../services/videoCompression.js';
 
 const compressionSchema = z.object({
   uploadId: z.string().min(1).max(100),
@@ -81,6 +81,38 @@ export async function startVideoCompression(req, res, next) {
   }
 }
 
+
+export async function startVideoResize(req, res, next) {
+  try {
+    const parsed = z.object({
+      uploadId: z.string().min(1).max(100),
+      originalName: z.string().max(255).optional(),
+      preset: z.enum(['portrait', 'square', 'landscape']),
+    }).safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: 'Provide a valid uploadId and output aspect ratio.' });
+    }
+    const job = await createResizeJob({
+      userId: req.user._id,
+      uploadId: parsed.data.uploadId,
+      originalName: parsed.data.originalName,
+      preset: parsed.data.preset,
+    });
+    return res.status(202).json({
+      success: true,
+      message: 'Video resize has been queued.',
+      data: {
+        jobId: job._id,
+        status: job.status,
+        preset: job.preset,
+        statusUrl: `/api/media/jobs/${job._id}`,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getMediaJob(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.jobId)) {
@@ -119,7 +151,7 @@ export async function downloadMediaJob(req, res, next) {
     const job = await MediaJob.findOne({ _id: req.params.jobId, user: req.user._id }).lean();
     if (!job) return res.status(404).json({ success: false, message: 'Processing job not found.' });
     if (job.status !== 'completed' || !job.outputFilename) {
-      return res.status(409).json({ success: false, message: 'The compressed video is not ready to download.' });
+      return res.status(409).json({ success: false, message: 'The processed video is not ready to download.' });
     }
 
     const userDirectory = path.join(getTempUploadRoot(), String(req.user._id));
@@ -128,11 +160,11 @@ export async function downloadMediaJob(req, res, next) {
       const details = await stat(outputPath);
       if (!details.isFile()) throw new Error('not-file');
     } catch {
-      return res.status(410).json({ success: false, message: 'The compressed file has expired. Please process the video again.' });
+      return res.status(410).json({ success: false, message: 'The processed file has expired. Please process the video again.' });
     }
 
     const safeBaseName = path.parse(job.originalName || 'video').name.replace(/[^a-z0-9-_]/gi, '-').slice(0, 80) || 'video';
-    return res.download(outputPath, `${safeBaseName}-compressed.mp4`, (error) => {
+    return res.download(outputPath, `${safeBaseName}-${job.type === 'video_resizing' ? 'resized' : 'compressed'}.mp4`, (error) => {
       if (error && !res.headersSent) next(error);
     });
   } catch (error) {

@@ -35,26 +35,35 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-function drawThumbnail(canvas, settings, imageUrl) {
+const aspectRatios = [
+  { value: '16:9', label: 'YouTube · 1280 × 720', width: 1280, height: 720 },
+  { value: '9:16', label: 'Reels / Shorts · 720 × 1280', width: 720, height: 1280 },
+  { value: '1:1', label: 'Square · 1080 × 1080', width: 1080, height: 1080 },
+];
+
+function drawThumbnail(canvas, settings, imageUrl, aspectRatio) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  const dimensions = aspectRatios.find(item => item.value === aspectRatio) || aspectRatios[0];
+  canvas.width = dimensions.width;
+  canvas.height = dimensions.height;
+  const scale = canvas.width / 1280;
   const width = 1280;
-  const height = 720;
-  canvas.width = width;
-  canvas.height = height;
+  const height = canvas.height / scale;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = settings.background;
   ctx.fillRect(0, 0, width, height);
 
   const finish = () => {
     const template = settings.template;
     if (template === 'neon') {
-      const glow = ctx.createRadialGradient(640, 360, 40, 640, 360, 760);
+      const glow = ctx.createRadialGradient(640, height / 2, 40, 640, height / 2, Math.max(width, height) * 0.9);
       glow.addColorStop(0, settings.accent + '55');
       glow.addColorStop(1, 'rgba(0,0,0,0.88)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
     } else if (template === 'spotlight') {
-      const shade = ctx.createRadialGradient(640, 340, 70, 640, 340, 700);
+      const shade = ctx.createRadialGradient(640, height / 2, 70, 640, height / 2, Math.max(width, height) * 0.85);
       shade.addColorStop(0, 'rgba(0,0,0,0.08)');
       shade.addColorStop(1, 'rgba(0,0,0,0.86)');
       ctx.fillStyle = shade;
@@ -74,39 +83,39 @@ function drawThumbnail(canvas, settings, imageUrl) {
       ctx.fillRect(700, 0, 580, height);
     } else if (template === 'top') {
       ctx.fillStyle = settings.accent;
-      ctx.fillRect(0, 0, width, 150);
+      ctx.fillRect(0, 0, width, Math.max(110, height * 0.12));
     } else if (template === 'bottom') {
       ctx.fillStyle = 'rgba(0,0,0,0.72)';
-      ctx.fillRect(0, 430, width, 290);
+      ctx.fillRect(0, height * 0.60, width, height * 0.40);
       ctx.fillStyle = settings.accent;
-      ctx.fillRect(0, 430, width, 12);
+      ctx.fillRect(0, height * 0.60, width, 12);
     } else if (template === 'editorial') {
       ctx.fillStyle = settings.accent;
-      ctx.fillRect(78, 78, 9, 560);
+      ctx.fillRect(78, height * 0.10, 9, height * 0.80);
       ctx.strokeStyle = settings.accent;
       ctx.lineWidth = 2;
-      ctx.strokeRect(48, 48, 1184, 624);
+      ctx.strokeRect(48, height * 0.07, 1184, height * 0.86);
     } else if (template === 'center') {
       ctx.fillStyle = settings.accent;
-      ctx.fillRect(420, 170, 440, 8);
-      ctx.fillRect(420, 555, 440, 8);
+      ctx.fillRect(420, height * 0.24, 440, 8);
+      ctx.fillRect(420, height * 0.77, 440, 8);
     } else if (template === 'neon') {
       ctx.strokeStyle = settings.accent;
       ctx.lineWidth = 5;
       ctx.shadowColor = settings.accent;
       ctx.shadowBlur = 24;
-      ctx.strokeRect(34, 34, 1212, 652);
+      ctx.strokeRect(34, height * 0.05, 1212, height * 0.90);
       ctx.shadowBlur = 0;
     } else if (template === 'spotlight') {
       ctx.fillStyle = settings.accent;
       ctx.beginPath();
-      ctx.arc(1110, 125, 58, 0, Math.PI * 2);
+      ctx.arc(1110, height * 0.17, 58, 0, Math.PI * 2);
       ctx.fill();
     }
 
     const centered = template === 'center' || template === 'neon';
     const titleX = centered ? 640 : 82;
-    const titleY = template === 'top' ? 215 : template === 'bottom' ? 475 : template === 'minimal' ? 255 : template === 'editorial' ? 245 : 220;
+    const titleY = template === 'top' ? height * 0.30 : template === 'bottom' ? height * 0.66 : template === 'minimal' ? height * 0.35 : template === 'editorial' ? height * 0.34 : height * 0.31;
     const maxWidth = template === 'split' ? 570 : centered ? 1060 : 1080;
     const titleFont = settings.fontFamily;
     ctx.textBaseline = 'top';
@@ -115,11 +124,11 @@ function drawThumbnail(canvas, settings, imageUrl) {
     if (template === 'top') {
       ctx.fillStyle = settings.background;
       ctx.font = '800 24px ' + titleFont;
-      ctx.fillText('CREATORHUB • FEATURED', 82, 53);
+      ctx.fillText('CREATORHUB • FEATURED', 82, height * 0.07);
     } else {
       ctx.fillStyle = settings.accent;
       ctx.font = '700 24px ' + titleFont;
-      ctx.fillText(template === 'editorial' ? 'THE CREATOR EDITION' : 'CREATORHUB • CREATOR SERIES', titleX, template === 'bottom' ? 455 : 78);
+      ctx.fillText(template === 'editorial' ? 'THE CREATOR EDITION' : 'CREATORHUB • CREATOR SERIES', titleX, template === 'bottom' ? height * 0.63 : height * 0.11);
     }
 
     const titleSize = Number(settings.fontSize);
@@ -135,12 +144,12 @@ function drawThumbnail(canvas, settings, imageUrl) {
     if (settings.subtitle.trim()) {
       ctx.fillStyle = template === 'top' ? settings.textColor : '#ffffff';
       ctx.font = '500 29px ' + titleFont;
-      ctx.fillText(settings.subtitle.slice(0, 70), titleX, Math.min(y + 25, 635));
+      ctx.fillText(settings.subtitle.slice(0, 70), titleX, Math.min(y + 25, height * 0.90));
     }
 
     if (template === 'bold' || template === 'minimal' || template === 'split' || template === 'spotlight') {
       ctx.fillStyle = settings.accent;
-      ctx.fillRect(centered ? 565 : 82, 650, centered ? 150 : 150, 9);
+      ctx.fillRect(centered ? 565 : 82, height * 0.90, 150, 9);
     }
   };
 
@@ -168,11 +177,12 @@ export default function ThumbnailMaker({ onClose }) {
   const [fontSize, setFontSize] = useState(86);
   const [fontFamily, setFontFamily] = useState('Arial, sans-serif');
   const [template, setTemplate] = useState('bold');
+  const [aspectRatio, setAspectRatio] = useState('16:9');
   const [imageUrl, setImageUrl] = useState('');
 
   useEffect(() => {
-    drawThumbnail(canvasRef.current, { title, subtitle, background, textColor, accent, fontSize, fontFamily, template }, imageUrl);
-  }, [title, subtitle, background, textColor, accent, fontSize, fontFamily, template, imageUrl]);
+    drawThumbnail(canvasRef.current, { title, subtitle, background, textColor, accent, fontSize, fontFamily, template }, imageUrl, aspectRatio);
+  }, [title, subtitle, background, textColor, accent, fontSize, fontFamily, template, imageUrl, aspectRatio]);
 
   useEffect(() => () => {
     if (imageUrl) URL.revokeObjectURL(imageUrl);
@@ -193,7 +203,7 @@ export default function ThumbnailMaker({ onClose }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = 'creatorhub-thumbnail.png';
+    link.download = 'creatorhub-thumbnail-' + aspectRatio.replace(':', 'x') + '.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
@@ -207,19 +217,20 @@ export default function ThumbnailMaker({ onClose }) {
     setFontSize(86);
     setFontFamily('Arial, sans-serif');
     setTemplate('bold');
+    setAspectRatio('16:9');
     setImageUrl('');
   };
 
   return <section className="mt-8 rounded-3xl border border-white/10 bg-[#111115] p-5 sm:p-7">
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><div className="text-xs font-bold tracking-[.18em] text-accent">CREATOR STUDIO</div><h2 className="mt-2 font-display text-2xl font-semibold">Thumbnail Maker</h2><p className="mt-1 text-sm text-zinc-400">Explore 9 layouts, typography styles and custom colors. Export at 1280 × 720.</p></div>
+      <div><div className="text-xs font-bold tracking-[.18em] text-accent">CREATOR STUDIO</div><h2 className="mt-2 font-display text-2xl font-semibold">Thumbnail Maker</h2><p className="mt-1 text-sm text-zinc-400">Explore 9 layouts, typography styles, custom colors and 3 export ratios.</p></div>
       <button type="button" onClick={onClose} className="rounded-xl border border-white/10 p-2 text-zinc-400 hover:text-white" aria-label="Close thumbnail maker"><X size={18}/></button>
     </div>
 
     <div className="mt-7 grid gap-7 xl:grid-cols-[1.1fr_.9fr]">
       <div>
-        <div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold">Live preview</span><span className="text-xs text-zinc-500">16:9 · 1280 × 720</span></div>
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black"><canvas ref={canvasRef} className="block aspect-video w-full"/></div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">Live preview</span><span className="text-xs text-zinc-500">{aspectRatios.find(item => item.value === aspectRatio)?.label}</span></div>
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black"><canvas ref={canvasRef} style={{ aspectRatio: aspectRatio.replace(':', ' / ') }} className="block w-full"/></div>
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" onClick={download} className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-ink hover:bg-lime-300"><ArrowDownToLine size={16}/> Download PNG</button>
           <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-zinc-300 hover:border-white/25"><RotateCcw size={15}/> Reset design</button>
@@ -227,6 +238,7 @@ export default function ThumbnailMaker({ onClose }) {
       </div>
 
       <div className="space-y-5">
+        <div><label className="mb-2 block text-xs font-semibold text-zinc-400">ASPECT RATIO</label><div className="grid grid-cols-3 gap-2">{aspectRatios.map(item => <button key={item.value} type="button" onClick={() => setAspectRatio(item.value)} className={'rounded-xl border px-3 py-3 text-xs font-semibold transition ' + (aspectRatio === item.value ? 'border-accent bg-accent/10 text-accent' : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:border-white/25')}><span className="block text-sm">{item.value}</span><span className="mt-1 block text-[10px] font-normal">{item.value === '16:9' ? 'YouTube' : item.value === '9:16' ? 'Reels / Shorts' : 'Square post'}</span></button>)}</div></div>
         <div><label className="mb-2 block text-xs font-semibold text-zinc-400">THUMBNAIL TITLE</label><textarea value={title} onChange={e => setTitle(e.target.value.slice(0, 90))} rows={3} maxLength={90} className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none focus:border-accent" placeholder="Enter your main title"/><div className="mt-1 text-right text-[11px] text-zinc-600">{title.length}/90</div></div>
         <div><label className="mb-2 block text-xs font-semibold text-zinc-400">SUBTITLE (OPTIONAL)</label><input value={subtitle} onChange={e => setSubtitle(e.target.value.slice(0, 70))} maxLength={70} className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none focus:border-accent" placeholder="Add a short supporting line"/></div>
         <div><label className="mb-2 block text-xs font-semibold text-zinc-400">BACKGROUND IMAGE</label><label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.025] px-4 py-4 text-sm text-zinc-300 transition hover:border-accent/50"><ImagePlus size={17} className="text-accent"/> Upload an image<input type="file" accept="image/*" onChange={handleImage} className="hidden"/></label><p className="mt-1 text-[11px] text-zinc-600">Optional. Image stays in your browser.</p></div>

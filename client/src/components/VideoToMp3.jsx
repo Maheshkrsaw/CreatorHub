@@ -9,12 +9,6 @@ function formatBytes(bytes) {
   return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds)) return '—';
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.round(seconds % 60);
-  return minutes ? `${minutes}m ${remainingSeconds}s` : `${remainingSeconds}s`;
-}
 
 function getErrorMessage(error) {
   return error.response?.data?.message || error.message || 'Something went wrong. Please try again.';

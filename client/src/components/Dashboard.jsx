@@ -6,11 +6,10 @@ import VideoCompressor from './VideoCompressor.jsx';
 import VideoResizer from './VideoResizer.jsx';
 import VideoToMp3 from './VideoToMp3.jsx';
 import AudioEnhancer from './AudioEnhancer.jsx';
-import AudioToText from './AudioToText.jsx';
 
 const toolGroups = [
   { title: 'Video tools', items: [
-    { name: 'Video compressor', description: 'Reduce file size while keeping quality.', icon: FileVideo, status: 'Available', available: true },
+    { name: 'Video compressor', description: 'Reduce file size while keeping quality.', icon: FileVideo, status: 'Coming Soon', available: false },
     { name: 'Video resizer', description: 'Prepare videos for Reels, Shorts and more.', icon: Scissors, status: 'Available', available: true },
     { name: 'Video to MP3', description: 'Extract audio from your video files.', icon: FileAudio, status: 'Available', available: true },
   ]},
@@ -79,12 +78,11 @@ export default function Dashboard() {
           {activeTool === 'video-resizer' && <VideoResizer onClose={() => setActiveTool(null)} />}
           {activeTool === 'video-to-mp3' && <VideoToMp3 onClose={() => setActiveTool(null)} />}
           {activeTool === 'audio-enhancer' && <AudioEnhancer onClose={() => setActiveTool(null)} />}
-          {activeTool === 'audio-to-text' && <AudioToText onClose={() => setActiveTool(null)} />}
 
           <section className="mt-10">
             <div className="flex items-end justify-between gap-4"><div><h2 className="font-display text-xl font-semibold">Your toolkit</h2><p className="mt-1 text-sm text-zinc-500">Choose a workflow to get started.</p></div><span className="text-xs text-zinc-600">8 tools planned</span></div>
             <div className="mt-6 space-y-8">
-              {toolGroups.map(group => <div key={group.title}><h3 className="mb-3 text-xs font-bold tracking-[.16em] text-zinc-500">{group.title.toUpperCase()}</h3><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{group.items.map(({name,description,icon:Icon,status,available})=><article key={name} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent/20"><div className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className={"rounded-full border px-2.5 py-1 text-[10px] font-medium " + (available ? "border-accent/20 text-accent" : "border-white/10 text-zinc-500")}>{status}</span></div><h4 className="mt-5 font-display text-base font-semibold">{name}</h4><p className="mt-1 min-h-10 text-sm leading-5 text-zinc-500">{description}</p><div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">{available ? <button type="button" onClick={() => { setActiveTool(name === 'Video compressor' ? 'video-compressor' : name === 'Video resizer' ? 'video-resizer' : name === 'Video to MP3' ? 'video-to-mp3' : name === 'Audio enhancer' ? 'audio-enhancer' : 'audio-to-text'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-semibold text-accent transition hover:text-lime-300">Open tool <ArrowUpRight size={13} className="ml-1 inline"/></button> : <div className="flex items-center gap-2 text-xs text-zinc-600"><Clock3 size={13}/> In development</div>}</div></article>)}</div></div>)}
+              {toolGroups.map(group => <div key={group.title}><h3 className="mb-3 text-xs font-bold tracking-[.16em] text-zinc-500">{group.title.toUpperCase()}</h3><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{group.items.map(({name,description,icon:Icon,status,available})=><article key={name} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent/20"><div className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className={"rounded-full border px-2.5 py-1 text-[10px] font-medium " + (available ? "border-accent/20 text-accent" : "border-white/10 text-zinc-500")}>{status}</span></div><h4 className="mt-5 font-display text-base font-semibold">{name}</h4><p className="mt-1 min-h-10 text-sm leading-5 text-zinc-500">{description}</p><div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">{available ? <button type="button" onClick={() => { setActiveTool(name === 'Video compressor' ? 'video-compressor' : name === 'Video resizer' ? 'video-resizer' : name === 'Video to MP3' ? 'video-to-mp3'  : 'audio-enhancer'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-semibold text-accent transition hover:text-lime-300">Open tool <ArrowUpRight size={13} className="ml-1 inline"/></button> : <div className="flex items-center gap-2 text-xs text-zinc-600"><Clock3 size={13}/> In development</div>}</div></article>)}</div></div>)}
             </div>
           </section>
 

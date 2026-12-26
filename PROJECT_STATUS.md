@@ -43,8 +43,10 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Dashboard Video Compressor UI: upload, progress, preset selection, job polling, result and download.
 - [x] Shared FFmpeg job pipeline extended to support video resizing with portrait 9:16, square 1:1 and landscape 16:9 output presets.
 - [x] Authenticated video resize API endpoint; resize jobs use the same ownership checks, polling, download and temporary cleanup flow.
+- [x] Authenticated Video-to-MP3 job endpoint with server-side audio-track validation and MP3 output.
 - [x] Dashboard Video Resizer UI with upload progress, aspect-ratio selection, job polling and MP4 download.
 - [x] Video Compressor and Video Resizer completed-result preview players with Recreate and Download actions.
+- [x] Dashboard Video-to-MP3 UI with upload progress, job polling, audio preview, Recreate and MP3 download.
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -67,7 +69,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] Complete security review and production deployment.
 
 ### Pending product work
-- [x] Video resizer implementation (local verification pending).\n- [ ] Video-to-MP3 converter.
+- [x] Video resizer implementation (local verification pending).\n- [x] Video-to-MP3 converter implementation (local verification pending).
 - [ ] Audio enhancement and transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
@@ -85,4 +87,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Pull the latest changes and test preview playback plus Recreate in both video tools. Also verify Video Resizer portrait, square and landscape output dimensions before starting the next module.
+Pull the latest changes and test Video-to-MP3 with a video that has audio and one without audio. Verify MP3 playback, Recreate and download; also complete pending preview and Video Resizer verification.

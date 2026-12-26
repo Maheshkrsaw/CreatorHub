@@ -27,7 +27,7 @@ function getUserDirectory(userId) {
 
 function isSafeUploadId(uploadId) {
   return typeof uploadId === 'string'
-    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg|3gp)$/i.test(uploadId);
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg|3gp|mp3|wav|m4a|aac|ogg|flac|wma|aiff)$/i.test(uploadId);
 }
 
 function runFfmpeg(inputPath, outputPath, job) {
@@ -96,7 +96,7 @@ function runFfmpeg(inputPath, outputPath, job) {
     });
     child.on('close', (code) => {
       if (code === 0) return finish(resolve);
-      const error = new Error(isAudioExtraction ? 'Audio extraction failed. Try another video.' : 'Video processing failed. Try another video or preset.');
+      const error = new Error(isAudioEnhancement ? 'Audio enhancement failed. Try another audio file.' : isAudioExtraction ? 'Audio extraction failed. Try another video.' : 'Video processing failed. Try another video or preset.');
       error.statusCode = 422;
       error.cause = stderr.slice(-2000);
       finish(reject, error);

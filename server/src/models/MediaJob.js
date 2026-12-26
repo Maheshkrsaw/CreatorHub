@@ -12,6 +12,7 @@ const mediaJobSchema = new mongoose.Schema({
     width: Number,
     height: Number,
     sizeBytes: Number,
+    audioCodec: String,
   },
   outputFilename: String,
   outputSizeBytes: Number,

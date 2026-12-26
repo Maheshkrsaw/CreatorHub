@@ -46,6 +46,7 @@ function runFfmpeg(inputPath, outputPath, job) {
         '-vn',
         '-c:a', 'libmp3lame',
         '-b:a', '192k',
+        '-threads', '2',
         '-f', 'mp3',
       ] : [
         '-map', '0:v:0',
@@ -63,7 +64,6 @@ function runFfmpeg(inputPath, outputPath, job) {
         '-threads', '2',
         '-f', 'mp4',
       ]),
-      '-threads', '2',
       outputPath,
     ];
 
@@ -316,6 +316,7 @@ export async function createAudioExtractionJob({ userId, uploadId, originalName 
         width: inputMetadata.width,
         height: inputMetadata.height,
         sizeBytes: fileDetails.size,
+        audioCodec: inputMetadata.audioCodec,
       },
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });

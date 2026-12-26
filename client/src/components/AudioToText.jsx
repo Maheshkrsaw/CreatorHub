@@ -49,7 +49,7 @@ export default function AudioToText({ onClose }) {
     setJob(null); setError(''); setPhase('idle'); setUploadProgress(0); setCopied(false); setEditableTranscript('');
   };
   const reset = () => {
-    setFile(null); setJob(null); setError(''); setPhase('idle'); setUploadProgress(0); setCopied(false);
+    setFile(null); setJob(null); setError(''); setPhase('idle'); setUploadProgress(0); setCopied(false); setEditableTranscript('');
     setPrompt('');
   };
   const handleSubmit = async event => {
@@ -79,7 +79,7 @@ export default function AudioToText({ onClose }) {
   };
 
   const busy = ['uploading', 'submitting', 'queued', 'processing'].includes(phase);
-  const transcript = editableTranscript || job?.transcript || '';
+  const transcript = editableTranscript;
   const downloadTranscript = () => {
     const blob = new Blob([transcript], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -135,7 +135,7 @@ export default function AudioToText({ onClose }) {
       <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-xs text-zinc-500">TRANSCRIPTION JOB</div><div className="mt-1 break-all text-sm font-semibold text-white">{job.originalName}</div></div><span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${phase === 'completed' ? 'bg-accent/10 text-accent' : phase === 'failed' ? 'bg-red-400/10 text-red-300' : 'bg-sky-400/10 text-sky-300'}`}>{job.status}</span></div>
       {['queued', 'processing'].includes(job.status) && <div className="mt-4 flex items-center gap-2 text-sm text-zinc-400"><LoaderCircle size={16} className="animate-spin text-accent"/>Transcribing your recording…</div>}
       {job.input && <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3"><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">File size</div><div className="mt-1 font-semibold text-white">{formatBytes(job.input.sizeBytes ?? file?.size)}</div></div><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">Duration</div><div className="mt-1 font-semibold text-white">{job.input.durationSeconds?.toFixed(1) || '—'} sec</div></div><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">Detected language</div><div className="mt-1 font-semibold uppercase text-white">{job.detectedLanguage || language}</div></div></div>}
-      {phase === 'completed' && <div className="mt-5 rounded-2xl border border-accent/20 bg-accent/[0.045] p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm font-semibold text-accent">Transcript ready</div><div className="flex flex-wrap gap-2"><button type="button" onClick={copyTranscript} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10">{copied ? <Check size={14}/> : <Clipboard size={14}/>} {copied ? 'Copied' : 'Copy text'}</button><button type="button" onClick={downloadTranscript} className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-ink hover:bg-lime-300"><Download size={14}/> Download .txt</button></div></div><textarea value={editableTranscript || transcript} onChange={event => setEditableTranscript(event.target.value)} rows={10} className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-4 text-sm leading-7 text-zinc-200 outline-none"/></div>}
+      {phase === 'completed' && <div className="mt-5 rounded-2xl border border-accent/20 bg-accent/[0.045] p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm font-semibold text-accent">Transcript ready</div><div className="flex flex-wrap gap-2"><button type="button" onClick={copyTranscript} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10">{copied ? <Check size={14}/> : <Clipboard size={14}/>} {copied ? 'Copied' : 'Copy text'}</button><button type="button" onClick={downloadTranscript} className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-ink hover:bg-lime-300"><Download size={14}/> Download .txt</button></div></div><textarea value={editableTranscript} onChange={event => setEditableTranscript(event.target.value)} rows={10} className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-black/20 p-4 text-sm leading-7 text-zinc-200 outline-none"/></div>}
       {phase === 'failed' && <button type="button" onClick={reset} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-lime-300"><RefreshCw size={15}/> Try another recording</button>}
     </div>}
     <p className="mt-5 text-xs leading-5 text-zinc-600">Maximum upload size: 25 MB. Audio files and transcripts are stored temporarily and cleaned up after approximately 24 hours. OpenAI API usage is billed separately from ChatGPT.</p>

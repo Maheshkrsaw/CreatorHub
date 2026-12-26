@@ -49,6 +49,8 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video Compressor and Video Resizer completed-result preview players with Recreate and Download actions.
 - [x] Dashboard Video-to-MP3 UI with upload progress, job polling, audio preview, Recreate and MP3 download.
 - [x] Dashboard Audio Enhancer UI with audio preview, Recreate and enhanced MP3 download.
+- [x] Authenticated Audio to Text upload (25 MB limit), OpenAI gpt-transcribe integration, language hints, context prompt, job polling and transcript persistence.
+- [x] Dashboard Audio to Text UI with language selection, transcript editor, Copy and TXT download.
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -74,7 +76,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video resizer implementation (local verification pending).
 - [x] Video-to-MP3 converter implementation (local verification pending).
 - [x] Audio enhancement implementation (local verification pending).
-- [ ] Audio transcription.
+- [x] Audio transcription implementation (local verification pending).
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans and billing.
@@ -91,4 +93,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Pull the latest changes and test Audio Enhancer with voice audio and a music/noisy sample. Verify enhanced MP3 playback, Recreate and download; also complete pending Video Resizer/preview verification.
+Pull the latest changes, configure OPENAI_API_KEY in server/.env, and test Audio to Text with Hindi and English recordings. Verify transcript accuracy, Copy and TXT download. Audio Enhancer and Video Resizer local verification remain pending.

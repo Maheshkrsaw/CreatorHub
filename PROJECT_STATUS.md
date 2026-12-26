@@ -85,6 +85,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Copy `server/.env.example` to `server/.env`.
 - Configure a reachable `MONGODB_URI`.
 - Set a unique random `JWT_SECRET` of at least 32 characters.
+- Set `OPENAI_API_KEY` in `server/.env` to enable Audio to Text; keep it private and never commit it.
 - For production, configure the exact frontend `CLIENT_URL` and HTTPS.
 
 ## Known limitations

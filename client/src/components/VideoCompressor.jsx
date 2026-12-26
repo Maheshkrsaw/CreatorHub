@@ -173,7 +173,17 @@ export default function VideoCompressor({ onClose }) {
         </div>
         {['queued', 'processing'].includes(job.status) && <div className="mt-4 flex items-center gap-2 text-sm text-zinc-400"><LoaderCircle size={16} className="animate-spin text-accent"/>{job.status === 'queued' ? 'Waiting for a processing slot…' : 'Compressing your video. Keep this page open…'}</div>}
         {job.input && <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3"><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">Original size</div><div className="mt-1 font-semibold text-white">{formatBytes(job.input.sizeBytes ?? file?.size)}</div></div><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">Resolution</div><div className="mt-1 font-semibold text-white">{job.input.width} × {job.input.height}</div></div><div className="rounded-xl bg-black/20 p-3"><div className="text-zinc-500">Duration</div><div className="mt-1 font-semibold text-white">{formatDuration(job.input.durationSeconds)}</div></div></div>}
-        {phase === 'completed' && job.output?.downloadUrl && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/20 bg-accent/[0.06] p-4"><div className="flex items-center gap-2 text-sm font-semibold text-accent"><CheckCircle2 size={18}/> Your compressed video is ready.</div><a href={job.output.downloadUrl} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-lime-300"><Download size={16}/> Download MP4</a></div>}
+        {phase === 'completed' && job.output?.downloadUrl && <div className="mt-5 rounded-2xl border border-accent/20 bg-accent/[0.045] p-4 sm:p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-accent"><CheckCircle2 size={18}/> Compression complete — preview your result</div>
+          <video key={job.jobId} src={job.output.downloadUrl} controls playsInline preload="metadata" className="mt-4 max-h-[420px] w-full rounded-xl bg-black"/>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-zinc-400">Check the video quality before downloading. Not satisfied? Recreate it with another profile.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setJob(null); setPhase('idle'); setError(''); }} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"><RefreshCw size={15}/> Recreate</button>
+              <a href={job.output.downloadUrl} download className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-lime-300"><Download size={16}/> Download MP4</a>
+            </div>
+          </div>
+        </div>}
         {phase === 'failed' && <button type="button" onClick={resetTool} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-lime-300"><RefreshCw size={15}/> Try another video</button>}
       </div>}
       <p className="mt-5 text-xs leading-5 text-zinc-600">For this first release, uploaded and compressed files are stored temporarily and automatically cleaned up after 24 hours.</p>

@@ -24,7 +24,9 @@ async function processTranscription(job, inputPath, language, prompt) {
   try {
     const fileBuffer = await readFile(inputPath);
     const form = new FormData();
-    form.append('file', new Blob([fileBuffer]), job.originalName);
+    const extension = path.extname(job.originalName).toLowerCase();
+    const mimeType = ({ '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.mpeg': 'audio/mpeg', '.mpga': 'audio/mpeg', '.ogg': 'audio/ogg', '.flac': 'audio/flac', '.webm': 'audio/webm' })[extension] || 'application/octet-stream';
+    form.append('file', new Blob([fileBuffer], { type: mimeType }), job.originalName);
     form.append('model', 'gpt-transcribe');
     form.append('response_format', 'json');
     if (language && language !== 'auto') form.append('languages[]', language);

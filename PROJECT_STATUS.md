@@ -49,8 +49,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video Compressor and Video Resizer completed-result preview players with Recreate and Download actions.
 - [x] Dashboard Video-to-MP3 UI with upload progress, job polling, audio preview, Recreate and MP3 download.
 - [x] Dashboard Audio Enhancer UI with audio preview, Recreate and enhanced MP3 download.
-- [x] Authenticated Audio to Text upload (25 MB limit), OpenAI gpt-transcribe integration, language hints, context prompt, job polling and transcript persistence.
-- [x] Dashboard Audio to Text UI with language selection, transcript editor, Copy and TXT download.
+- [ ] Audio to Text — Coming Soon (planned for a future release; requires a paid transcription API).
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -76,7 +75,6 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video resizer implementation (local verification pending).
 - [x] Video-to-MP3 converter implementation (local verification pending).
 - [x] Audio enhancement implementation (local verification pending).
-- [x] Audio transcription implementation (local verification pending).
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans and billing.
@@ -85,7 +83,6 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Copy `server/.env.example` to `server/.env`.
 - Configure a reachable `MONGODB_URI`.
 - Set a unique random `JWT_SECRET` of at least 32 characters.
-- Set `OPENAI_API_KEY` in `server/.env` to enable Audio to Text; keep it private and never commit it.
 - For production, configure the exact frontend `CLIENT_URL` and HTTPS.
 
 ## Known limitations
@@ -94,4 +91,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Pull the latest changes, configure OPENAI_API_KEY in server/.env, and test Audio to Text with Hindi and English recordings. Verify transcript accuracy, Copy and TXT download. Audio Enhancer and Video Resizer local verification remain pending.
+Audio to Text is deferred for a future release. Continue testing the currently available tools; Audio Enhancer and Video Resizer local verification remain pending.

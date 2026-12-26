@@ -5,6 +5,7 @@ import {
   getToolchainStatus,
   startVideoCompression,
   startVideoResize,
+  startVideoToMp3,
   uploadVideo,
 } from '../controllers/mediaController.js';
 import { receiveVideoUpload } from '../middleware/uploadVideo.js';
@@ -17,6 +18,7 @@ router.get('/toolchain-status', getToolchainStatus);
 router.post('/uploads', receiveVideoUpload, uploadVideo);
 router.post('/compress', startVideoCompression);
 router.post('/resize', startVideoResize);
+router.post('/to-mp3', startVideoToMp3);
 router.get('/jobs/:jobId', getMediaJob);
 router.get('/jobs/:jobId/download', downloadMediaJob);
 

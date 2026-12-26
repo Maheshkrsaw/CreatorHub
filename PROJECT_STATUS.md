@@ -44,6 +44,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Shared FFmpeg job pipeline extended to support video resizing with portrait 9:16, square 1:1 and landscape 16:9 output presets.
 - [x] Authenticated video resize API endpoint; resize jobs use the same ownership checks, polling, download and temporary cleanup flow.
 - [x] Dashboard Video Resizer UI with upload progress, aspect-ratio selection, job polling and MP4 download.
+- [x] Video Compressor and Video Resizer completed-result preview players with Recreate and Download actions.
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -59,6 +60,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 ### Pending verification / engineering hardening
 - [ ] Run a production client build and automated auth/media tests.
 - [ ] Test Video Resizer locally for all three aspect-ratio presets and verify output dimensions/playback.
+- [ ] Verify preview playback and Recreate flow in both Video Compressor and Video Resizer.
 - [ ] Verify invalid upload IDs, cross-user job access, duplicate active jobs and concurrency-limit behavior with dedicated tests.
 - [ ] Add persistent shared storage and a dedicated worker/queue before production scaling.
 - [ ] Add usage ledger events and enforce plan limits server-side.
@@ -83,4 +85,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Pull the latest changes and locally test Video Resizer with portrait, square and landscape presets. Confirm downloaded MP4 playback and exact output dimensions before starting the next module.
+Pull the latest changes and test preview playback plus Recreate in both video tools. Also verify Video Resizer portrait, square and landscape output dimensions before starting the next module.

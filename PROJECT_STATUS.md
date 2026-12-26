@@ -41,6 +41,9 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Two-job per-process concurrency limit and duplicate-upload protection.
 - [x] Interrupted jobs marked failed after server restart; active source files protected from cleanup.
 - [x] Dashboard Video Compressor UI: upload, progress, preset selection, job polling, result and download.
+- [x] Shared FFmpeg job pipeline extended to support video resizing with portrait 9:16, square 1:1 and landscape 16:9 output presets.
+- [x] Authenticated video resize API endpoint; resize jobs use the same ownership checks, polling, download and temporary cleanup flow.
+- [x] Dashboard Video Resizer UI with upload progress, aspect-ratio selection, job polling and MP4 download.
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -55,13 +58,14 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 
 ### Pending verification / engineering hardening
 - [ ] Run a production client build and automated auth/media tests.
+- [ ] Test Video Resizer locally for all three aspect-ratio presets and verify output dimensions/playback.
 - [ ] Verify invalid upload IDs, cross-user job access, duplicate active jobs and concurrency-limit behavior with dedicated tests.
 - [ ] Add persistent shared storage and a dedicated worker/queue before production scaling.
 - [ ] Add usage ledger events and enforce plan limits server-side.
 - [ ] Complete security review and production deployment.
 
 ### Pending product work
-- [ ] Video resizer and video-to-MP3 converter.
+- [x] Video resizer implementation (local verification pending).\n- [ ] Video-to-MP3 converter.
 - [ ] Audio enhancement and transcription.
 - [ ] AI subtitles, metadata/SEO and thumbnail maker.
 - [ ] Processing history and analytics.
@@ -79,4 +83,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Implement Video Resizer using the existing authenticated upload/job/download foundation, with safe platform aspect-ratio presets and server-side FFmpeg validation.
+Pull the latest changes and locally test Video Resizer with portrait, square and landscape presets. Confirm downloaded MP4 playback and exact output dimensions before starting the next module.

@@ -50,6 +50,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Dashboard Video-to-MP3 UI with upload progress, job polling, audio preview, Recreate and MP3 download.
 - [x] Dashboard Audio Enhancer UI with audio preview, Recreate and enhanced MP3 download.
 - [x] Browser-based Thumbnail Maker with selectable 16:9 (1280×720), 9:16 (720×1280) and 1:1 (1080×1080) canvas/export ratios, optional local background image, editable title/subtitle, 9 layout variations, 4 typography choices, color controls, and PNG export.
+- [x] Browser-based Creator SEO Generator with YouTube, Instagram and TikTok presets; generates title ideas, descriptions, hashtags and search tags using editable templates without a paid API.
 - [ ] Audio to Text — Coming Soon (planned for a future release; requires a paid transcription API).
 
 ### User-confirmed locally
@@ -69,6 +70,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [ ] Verify preview playback and Recreate flow in both Video Compressor and Video Resizer.
 - [ ] Verify invalid upload IDs, cross-user job access, duplicate active jobs and concurrency-limit behavior with dedicated tests.
 - [ ] Test Thumbnail Maker in all 3 aspect ratios; verify preview/export dimensions, title/subtitle editing, background image upload, all 9 layouts, 4 typography choices, color controls and reset.
+- [ ] Test Creator SEO Generator for all platforms, title/description/tag output, keyword handling and copy buttons.
 - [ ] Add persistent shared storage and a dedicated worker/queue before production scaling.
 - [ ] Add usage ledger events and enforce plan limits server-side.
 - [ ] Complete security review and production deployment.
@@ -78,7 +80,8 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video-to-MP3 converter implementation (local verification pending).
 - [x] Audio enhancement implementation (local verification pending).
 - [x] Thumbnail Maker implementation (browser-side Canvas; no paid API or backend required; local verification pending).
-- [ ] AI subtitles and metadata/SEO generator.
+- [ ] AI subtitles.
+- [x] Creator SEO / metadata generator (rule-based, no external AI API).
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans and billing.
 
@@ -94,4 +97,4 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Verify the Thumbnail Maker in the browser across 16:9, 9:16 and 1:1 ratios. Audio to Text is deferred for a future release. Audio Enhancer and Video Resizer local verification also remain pending.
+Verify Thumbnail Maker across 16:9, 9:16 and 1:1 ratios, and test the new Creator SEO Generator. Audio to Text is deferred for a future release. Audio Enhancer and Video Resizer local verification also remain pending.

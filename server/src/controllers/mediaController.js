@@ -8,7 +8,6 @@ import { getMediaToolchainStatus } from '../services/mediaToolchain.js';
 import { inspectVideoFile } from '../services/videoInspection.js';
 import { createAudioEnhancementJob, createAudioExtractionJob, createCompressionJob, createResizeJob } from '../services/videoCompression.js';
 import { inspectAudioFile } from '../services/audioInspection.js';
-import { createAudioTranscriptionJob } from '../services/audioTranscription.js';
 
 const compressionSchema = z.object({
   uploadId: z.string().min(1).max(100),
@@ -188,32 +187,6 @@ export async function startAudioEnhancement(req, res, next) {
   }
 }
 
-export async function startAudioTranscription(req, res, next) {
-  try {
-    const parsed = z.object({
-      uploadId: z.string().min(1).max(120),
-      originalName: z.string().max(255).optional(),
-      language: z.enum(['auto', 'en', 'hi', 'bn']).default('auto'),
-      prompt: z.string().max(500).optional(),
-    }).safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ success: false, message: 'Provide a valid audio upload and transcription options.' });
-    const job = await createAudioTranscriptionJob({
-      userId: req.user._id,
-      uploadId: parsed.data.uploadId,
-      originalName: parsed.data.originalName,
-      language: parsed.data.language,
-      prompt: parsed.data.prompt?.trim(),
-    });
-    return res.status(202).json({
-      success: true,
-      message: 'Audio transcription has started.',
-      data: { jobId: job._id, status: job.status, preset: job.preset, statusUrl: `/api/media/jobs/${job._id}` },
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-
 export async function getMediaJob(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.jobId)) {
@@ -232,8 +205,6 @@ export async function getMediaJob(req, res, next) {
         originalName: job.originalName,
         input: job.inputMetadata,
         output: job.status === 'completed' ? { sizeBytes: job.outputSizeBytes, downloadUrl: `/api/media/jobs/${job._id}/download` } : null,
-        transcript: job.type === 'audio_transcription' && job.status === 'completed' ? job.transcript : null,
-        detectedLanguage: job.detectedLanguage ?? null,
         errorMessage: job.errorMessage ?? null,
         createdAt: job.createdAt,
         startedAt: job.startedAt ?? null,

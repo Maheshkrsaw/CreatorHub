@@ -203,7 +203,7 @@ export async function getMediaJobHistory(req, res, next) {
     ]);
     const summary = aggregate[0] || { totalJobs: 0, completedJobs: 0, failedJobs: 0, activeJobs: 0, outputBytes: 0 };
     return res.status(200).json({ success: true, data: {
-      jobs: jobs.map((job) => ({ jobId: job._id, type: job.type, status: job.status, preset: job.preset, originalName: job.originalName, input: job.inputMetadata, outputSizeBytes: job.outputSizeBytes ?? null, errorMessage: job.errorMessage ?? null, createdAt: job.createdAt, completedAt: job.completedAt ?? null, expiresAt: job.expiresAt, downloadUrl: job.status === 'completed' ? `/api/media/jobs/${job._id}/download` : null })),
+      jobs: jobs.map((job) => ({ jobId: job._id, type: job.type, status: job.status, preset: job.preset, originalName: job.originalName, input: job.inputMetadata, outputSizeBytes: job.outputSizeBytes ?? null, errorMessage: job.errorMessage ?? null, createdAt: job.createdAt, completedAt: job.completedAt ?? null, expiresAt: job.expiresAt, downloadUrl: job.status === 'completed' ? `/media/jobs/${job._id}/download` : null })),
       summary, pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
     } });
   } catch (error) { next(error); }

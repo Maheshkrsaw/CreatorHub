@@ -21,8 +21,8 @@ const MAX_CONCURRENT_JOBS = 2;
 const activeUploadIds = new Set();
 const activeJobIds = new Set();
 
-function getUserDirectory(userId) {
-  return path.join(getTempUploadRoot(), String(userId));
+function getOwnerDirectory(ownerId) {
+  return path.join(getTempUploadRoot(), String(ownerId));
 }
 
 function isSafeUploadId(uploadId) {
@@ -105,7 +105,7 @@ function runFfmpeg(inputPath, outputPath, job) {
 }
 
 async function processJob(job) {
-  const userDirectory = getUserDirectory(job.user);
+  const userDirectory = getOwnerDirectory(job.ownerId || `user-${job.user}`);
   const inputPath = path.join(userDirectory, job.sourceUploadId);
   const outputExtension = ['video_to_mp3', 'audio_enhancement'].includes(job.type) ? 'mp3' : 'mp4';
   const outputFilename = `${job._id}.${outputExtension}`;
@@ -144,7 +144,7 @@ async function processJob(job) {
   }
 }
 
-export async function createCompressionJob({ userId, uploadId, originalName, preset }) {
+export async function createCompressionJob({ userId, ownerId, guestId, uploadId, originalName, preset }) {
   if (!PRESETS[preset]) {
     const error = new Error('Choose a supported compression preset.');
     error.statusCode = 400;
@@ -170,7 +170,7 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
   activeUploadIds.add(uploadId);
   activeJobIds.add(reservationId);
   try {
-    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    const inputPath = path.join(getOwnerDirectory(ownerId), uploadId);
     let fileDetails;
     try {
       fileDetails = await stat(inputPath);
@@ -183,7 +183,9 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
 
     const inputMetadata = await inspectVideoFile(inputPath);
     const job = await MediaJob.create({
-      user: userId,
+      user: userId || undefined,
+      ownerId,
+      guestId: guestId || null,
       type: 'video_compression',
       sourceUploadId: uploadId,
       originalName: path.basename(originalName || 'video'),
@@ -208,7 +210,7 @@ export async function createCompressionJob({ userId, uploadId, originalName, pre
   }
 }
 
-export async function createResizeJob({ userId, uploadId, originalName, preset }) {
+export async function createResizeJob({ userId, ownerId, guestId, uploadId, originalName, preset }) {
   if (!RESIZE_PRESETS[preset]) {
     const error = new Error('Choose a supported output aspect ratio.');
     error.statusCode = 400;
@@ -234,7 +236,7 @@ export async function createResizeJob({ userId, uploadId, originalName, preset }
   activeUploadIds.add(uploadId);
   activeJobIds.add(reservationId);
   try {
-    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    const inputPath = path.join(getOwnerDirectory(ownerId), uploadId);
     let fileDetails;
     try {
       fileDetails = await stat(inputPath);
@@ -246,7 +248,9 @@ export async function createResizeJob({ userId, uploadId, originalName, preset }
     }
     const inputMetadata = await inspectVideoFile(inputPath);
     const job = await MediaJob.create({
-      user: userId,
+      user: userId || undefined,
+      ownerId,
+      guestId: guestId || null,
       type: 'video_resizing',
       sourceUploadId: uploadId,
       originalName: path.basename(originalName || 'video'),
@@ -270,7 +274,7 @@ export async function createResizeJob({ userId, uploadId, originalName, preset }
   }
 }
 
-export async function createAudioExtractionJob({ userId, uploadId, originalName }) {
+export async function createAudioExtractionJob({ userId, ownerId, guestId, uploadId, originalName }) {
   if (!isSafeUploadId(uploadId)) {
     const error = new Error('The uploaded video reference is invalid. Upload the video again.');
     error.statusCode = 400;
@@ -291,7 +295,7 @@ export async function createAudioExtractionJob({ userId, uploadId, originalName 
   activeUploadIds.add(uploadId);
   activeJobIds.add(reservationId);
   try {
-    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    const inputPath = path.join(getOwnerDirectory(ownerId), uploadId);
     let fileDetails;
     try {
       fileDetails = await stat(inputPath);
@@ -310,7 +314,9 @@ export async function createAudioExtractionJob({ userId, uploadId, originalName 
     }
 
     const job = await MediaJob.create({
-      user: userId,
+      user: userId || undefined,
+      ownerId,
+      guestId: guestId || null,
       type: 'video_to_mp3',
       sourceUploadId: uploadId,
       originalName: path.basename(originalName || 'video'),
@@ -336,7 +342,7 @@ export async function createAudioExtractionJob({ userId, uploadId, originalName 
   }
 }
 
-export async function createAudioEnhancementJob({ userId, uploadId, originalName }) {
+export async function createAudioEnhancementJob({ userId, ownerId, guestId, uploadId, originalName }) {
   if (!isSafeUploadId(uploadId)) {
     const error = new Error('The uploaded audio reference is invalid. Upload the audio again.');
     error.statusCode = 400;
@@ -357,7 +363,7 @@ export async function createAudioEnhancementJob({ userId, uploadId, originalName
   activeUploadIds.add(uploadId);
   activeJobIds.add(reservationId);
   try {
-    const inputPath = path.join(getUserDirectory(userId), uploadId);
+    const inputPath = path.join(getOwnerDirectory(ownerId), uploadId);
     let fileDetails;
     try {
       fileDetails = await stat(inputPath);
@@ -369,7 +375,9 @@ export async function createAudioEnhancementJob({ userId, uploadId, originalName
     }
     const metadata = await inspectAudioFile(inputPath);
     const job = await MediaJob.create({
-      user: userId,
+      user: userId || undefined,
+      ownerId,
+      guestId: guestId || null,
       type: 'audio_enhancement',
       sourceUploadId: uploadId,
       originalName: path.basename(originalName || 'audio'),

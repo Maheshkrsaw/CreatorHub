@@ -14,7 +14,7 @@ const allowedMimeTypes = new Set([
 
 const storage = multer.diskStorage({
   destination(req, file, callback) {
-    const userDirectory = path.join(tempRoot, String(req.user._id));
+    const userDirectory = path.join(tempRoot, String(req.ownerId));
     mkdir(userDirectory, { recursive: true }).then(() => callback(null, userDirectory)).catch(callback);
   },
   filename(req, file, callback) {

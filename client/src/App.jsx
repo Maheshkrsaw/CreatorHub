@@ -31,8 +31,8 @@ function App() {
   useEffect(() => { api.get('/health').then(() => setHealth('online')).catch(() => setHealth('offline')); }, []);
   useEffect(() => { dispatch(fetchCurrentUser()); }, [dispatch]);
 
-  if (user) return <Dashboard />;
-  if (guestMode) return <Dashboard guestMode initialTool={selectedTool} onExitGuest={() => { setGuestMode(false); setSelectedTool(null); }} />;
+  if (user) return <Dashboard initialTool={selectedTool} />;
+  if (guestMode) return <Dashboard guestMode initialTool={selectedTool} onExitGuest={() => { setGuestMode(false); setSelectedTool(null); setAuthMode('login'); }} />;
 
   return <div className="min-h-screen overflow-hidden bg-ink text-white">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
@@ -70,7 +70,7 @@ function App() {
     </main>
     <SiteFooter health={health} />
     {authMode && <AuthPanel mode={authMode} onClose={() => setAuthMode(null)} onModeChange={setAuthMode}/>}
-    {accessTool && <ToolAccessModal toolName={accessTool.name} onClose={() => setAccessTool(null)} onSignIn={() => { setAccessTool(null); setAuthMode('login'); }} onGuest={() => { setSelectedTool(accessTool.key); setAccessTool(null); setGuestMode(true); }}/>} 
+    {accessTool && <ToolAccessModal toolName={accessTool.name} onClose={() => setAccessTool(null)} onSignIn={() => { setSelectedTool(accessTool.key); setAccessTool(null); setAuthMode('login'); }} onGuest={() => { setSelectedTool(accessTool.key); setAccessTool(null); setGuestMode(true); }}/>} 
   </div>;
 }
 

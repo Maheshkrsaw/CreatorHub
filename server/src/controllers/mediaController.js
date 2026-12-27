@@ -273,7 +273,7 @@ export async function downloadMediaJob(req, res, next) {
       return res.status(409).json({ success: false, message: 'The processed media is not ready to download.' });
     }
 
-    const userDirectory = path.join(getTempUploadRoot(), String(job.ownerId || `user-${job.user}`));
+    const userDirectory = path.join(getTempUploadRoot(), String(job.ownerId || String(job.user)));
     const outputPath = path.join(userDirectory, job.outputFilename);
     try {
       const details = await stat(outputPath);

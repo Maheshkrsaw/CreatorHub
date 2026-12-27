@@ -187,6 +187,28 @@ export async function startAudioEnhancement(req, res, next) {
   }
 }
 
+export async function getMediaJobHistory(req, res, next) {
+  try {
+    const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+    const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit, 10) || 10));
+    const allowedStatuses = ['queued', 'processing', 'completed', 'failed'];
+    const allowedTypes = ['video_compression', 'video_resizing', 'video_to_mp3', 'audio_enhancement'];
+    const filter = { user: req.user._id };
+    if (req.query.status && allowedStatuses.includes(req.query.status)) filter.status = req.query.status;
+    if (req.query.type && allowedTypes.includes(req.query.type)) filter.type = req.query.type;
+    const [jobs, total, aggregate] = await Promise.all([
+      MediaJob.find(filter).select('type status preset originalName inputMetadata outputSizeBytes errorMessage createdAt startedAt completedAt expiresAt').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      MediaJob.countDocuments(filter),
+      MediaJob.aggregate([{ $match: { user: req.user._id } }, { $group: { _id: null, totalJobs: { $sum: 1 }, completedJobs: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } }, failedJobs: { $sum: { $cond: [{ $eq: ['$status', 'failed'] }, 1, 0] } }, activeJobs: { $sum: { $cond: [{ $in: ['$status', ['queued', 'processing']] }, 1, 0] } }, outputBytes: { $sum: { $ifNull: ['$outputSizeBytes', 0] } } } }]),
+    ]);
+    const summary = aggregate[0] || { totalJobs: 0, completedJobs: 0, failedJobs: 0, activeJobs: 0, outputBytes: 0 };
+    return res.status(200).json({ success: true, data: {
+      jobs: jobs.map((job) => ({ jobId: job._id, type: job.type, status: job.status, preset: job.preset, originalName: job.originalName, input: job.inputMetadata, outputSizeBytes: job.outputSizeBytes ?? null, errorMessage: job.errorMessage ?? null, createdAt: job.createdAt, completedAt: job.completedAt ?? null, expiresAt: job.expiresAt, downloadUrl: job.status === 'completed' ? `/api/media/jobs/${job._id}/download` : null })),
+      summary, pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+    } });
+  } catch (error) { next(error); }
+}
+
 export async function getMediaJob(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.jobId)) {

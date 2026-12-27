@@ -128,3 +128,8 @@ All currently implemented tools have been user-confirmed working. Responsive sha
 - Public landing page now shows accurate Available / Coming Soon labels and tool access buttons instead of the previous generic “Coming in workspace” label.
 - Local integration testing is required for guest upload, processing, polling, downloads, cookie persistence, account history isolation, and responsive breakpoints. These changes are not yet marked locally verified.
 - Hosting is intentionally not deployed yet. Deployment remains the next phase after local verification; the intended stack remains Netlify client + a free Node-compatible API host + MongoDB Atlas, subject to FFmpeg/resource/persistent-storage constraints.
+
+- Added root `netlify.toml` with the client build/publish configuration and SPA fallback routing.
+- Client Axios base URL now supports `VITE_API_BASE_URL` for the deployed API while retaining `/api` for local Vite proxy development.
+- Production auth and guest cookies now use `SameSite=None; Secure` so Netlify and a separate API host can share HttpOnly cookies cross-site; logout cookie clearing uses matching attributes.
+- Added a GitHub Actions client build workflow. The workflow run has not yet been observed/confirmed.

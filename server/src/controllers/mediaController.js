@@ -77,12 +77,24 @@ export async function uploadAudio(req, res, next) {
   }
 }
 
+async function enforceGuestUsage(req) {
+  if (req.user) return;
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const recentJobs = await MediaJob.countDocuments({ ownerId: req.ownerId, createdAt: { $gte: since } });
+  if (recentJobs >= 3) {
+    const error = new Error('Guest limit reached. Sign in to continue and keep your processing history.');
+    error.statusCode = 429;
+    throw error;
+  }
+}
+
 export async function startVideoCompression(req, res, next) {
   try {
     const parsed = compressionSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and compression preset.' });
     }
+    await enforceGuestUsage(req);
     const job = await createCompressionJob({
       userId: req.user?._id,
       ownerId: req.ownerId,
@@ -117,6 +129,7 @@ export async function startVideoResize(req, res, next) {
     if (!parsed.success) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and output aspect ratio.' });
     }
+    await enforceGuestUsage(req);
     const job = await createResizeJob({
       userId: req.user?._id,
       ownerId: req.ownerId,
@@ -149,6 +162,7 @@ export async function startVideoToMp3(req, res, next) {
     if (!parsed.success) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploaded video reference.' });
     }
+    await enforceGuestUsage(req);
     const job = await createAudioExtractionJob({
       userId: req.user?._id,
       ownerId: req.ownerId,
@@ -178,6 +192,7 @@ export async function startAudioEnhancement(req, res, next) {
       originalName: z.string().max(255).optional(),
     }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, message: 'Provide a valid uploaded audio reference.' });
+    await enforceGuestUsage(req);
     const job = await createAudioEnhancementJob({
       userId: req.user?._id,
       ownerId: req.ownerId,

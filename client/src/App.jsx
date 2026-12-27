@@ -32,7 +32,7 @@ function App() {
   useEffect(() => { dispatch(fetchCurrentUser()); }, [dispatch]);
 
   if (user) return <Dashboard initialTool={selectedTool} />;
-  if (guestMode) return <Dashboard guestMode initialTool={selectedTool} onExitGuest={() => { setGuestMode(false); setSelectedTool(null); setAuthMode('login'); }} />;
+  if (guestMode) return <Dashboard guestMode initialTool={selectedTool} onExitGuest={() => { setGuestMode(false); setAuthMode('login'); }} />;
 
   return <div className="min-h-screen overflow-hidden bg-ink text-white">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />

@@ -9,6 +9,7 @@ import AudioEnhancer from './AudioEnhancer.jsx';
 import ThumbnailMaker from './ThumbnailMaker.jsx';
 import CreatorSeo from './CreatorSeo.jsx';
 import SiteFooter from './SiteFooter.jsx';
+import MediaHistory from './MediaHistory.jsx';
 
 const toolGroups = [
   { title: 'Video tools', items: [
@@ -90,6 +91,8 @@ export default function Dashboard() {
               {toolGroups.map(group => <div key={group.title}><h3 className="mb-3 text-xs font-bold tracking-[.16em] text-zinc-500">{group.title.toUpperCase()}</h3><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{group.items.map(({name,description,icon:Icon,status,available})=><article key={name} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent/20"><div className="flex items-start justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className={"rounded-full border px-2.5 py-1 text-[10px] font-medium " + (available ? "border-accent/20 text-accent" : "border-white/10 text-zinc-500")}>{status}</span></div><h4 className="mt-5 font-display text-base font-semibold">{name}</h4><p className="mt-1 min-h-10 text-sm leading-5 text-zinc-500">{description}</p><div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">{available ? <button type="button" onClick={() => { setActiveTool(name === 'Video compressor' ? 'video-compressor' : name === 'Video resizer' ? 'video-resizer' : name === 'Video to MP3' ? 'video-to-mp3' : name === 'Thumbnail maker' ? 'thumbnail-maker' : name === 'Creator SEO' ? 'creator-seo' : 'audio-enhancer'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-semibold text-accent transition hover:text-lime-300">Open tool <ArrowUpRight size={13} className="ml-1 inline"/></button> : <div className="flex items-center gap-2 text-xs text-zinc-600"><Clock3 size={13}/> Planned for future</div>}</div></article>)}</div></div>)}
             </div>
           </section>
+
+          <MediaHistory />
 
           <section className="mt-10 grid gap-4 lg:grid-cols-[1.3fr_.7fr]">
             <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-accent/[0.09] to-transparent p-6"><div className="flex items-center gap-2 text-sm font-semibold text-accent"><CheckCircle2 size={17}/> Account connected</div><h3 className="mt-3 font-display text-xl font-semibold">Your workspace is ready.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">Your account is connected to CreatorHub. Media processing and activity history will become available as each tool is released.</p></div>

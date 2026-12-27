@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   downloadMediaJob,
   getMediaJob,
+  getMediaJobHistory,
   getToolchainStatus,
   startVideoCompression,
   startVideoResize,
@@ -24,6 +25,7 @@ router.post('/audio/enhance', startAudioEnhancement);
 router.post('/compress', startVideoCompression);
 router.post('/resize', startVideoResize);
 router.post('/to-mp3', startVideoToMp3);
+router.get('/jobs', getMediaJobHistory);
 router.get('/jobs/:jobId', getMediaJob);
 router.get('/jobs/:jobId/download', downloadMediaJob);
 

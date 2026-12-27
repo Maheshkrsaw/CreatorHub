@@ -84,7 +84,9 @@ export async function startVideoCompression(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and compression preset.' });
     }
     const job = await createCompressionJob({
-      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
+      userId: req.user?._id,
+      ownerId: req.ownerId,
+      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
       preset: parsed.data.preset,
@@ -116,7 +118,9 @@ export async function startVideoResize(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and output aspect ratio.' });
     }
     const job = await createResizeJob({
-      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
+      userId: req.user?._id,
+      ownerId: req.ownerId,
+      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
       preset: parsed.data.preset,
@@ -146,7 +150,9 @@ export async function startVideoToMp3(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploaded video reference.' });
     }
     const job = await createAudioExtractionJob({
-      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
+      userId: req.user?._id,
+      ownerId: req.ownerId,
+      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
     });
@@ -173,7 +179,9 @@ export async function startAudioEnhancement(req, res, next) {
     }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, message: 'Provide a valid uploaded audio reference.' });
     const job = await createAudioEnhancementJob({
-      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
+      userId: req.user?._id,
+      ownerId: req.ownerId,
+      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
     });

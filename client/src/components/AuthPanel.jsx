@@ -28,7 +28,7 @@ export default function AuthPanel({ mode, onClose, onModeChange }) {
   return <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div className="relative my-auto w-full max-w-md rounded-3xl border border-white/10 bg-[#111114] p-7 shadow-2xl sm:p-9">
       <button type="button" onClick={onClose} aria-label="Close" className="absolute right-5 top-5 rounded-lg p-2 text-zinc-500 hover:bg-white/5 hover:text-white"><X size={18}/></button>
-      <div className="mb-8 flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Command size={19}/></span><span className="font-display text-xl font-bold">creator<span className="text-accent">hub</span></span></div>
+      <div className="mb-8 flex items-center gap-2"><img src="/favicon.svg" alt="" className="h-9 w-9 rounded-xl"/><span className="font-display text-xl font-bold">creator<span className="text-accent">hub</span></span></div>
       <button type="button" onClick={onClose} className="mb-5 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-white"><ArrowLeft size={13}/> Back to home</button>
       <p className="text-xs font-bold tracking-[.18em] text-accent">{isRegister ? 'GET STARTED' : 'WELCOME BACK'}</p>
       <h2 id="auth-title" className="mt-2 font-display text-3xl font-semibold">{isRegister ? 'Create your account' : 'Sign in to CreatorHub'}</h2>

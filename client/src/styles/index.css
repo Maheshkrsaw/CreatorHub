@@ -9,3 +9,16 @@ body { margin: 0; min-width: 320px; background: #09090b; }
 .ambient { position: absolute; pointer-events: none; width: 32rem; height: 32rem; border-radius: 9999px; filter: blur(110px); opacity: .12; }
 .ambient-one { top: 5rem; right: -12rem; background: #b7f36b; }
 .ambient-two { top: 34rem; left: -20rem; background: #6478ff; opacity: .08; }
+
+
+/* Responsive foundations shared by the landing page, dashboard and tools. */
+#root { min-height: 100vh; }
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; }
+input, textarea, select { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) {
+  body { min-width: 320px; }
+  input, textarea, select { font-size: 16px; }
+  video { height: auto; }
+}

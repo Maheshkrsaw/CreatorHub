@@ -84,7 +84,7 @@ export async function startVideoCompression(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and compression preset.' });
     }
     const job = await createCompressionJob({
-      userId: req.user._id,
+      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
       preset: parsed.data.preset,
@@ -116,7 +116,7 @@ export async function startVideoResize(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploadId and output aspect ratio.' });
     }
     const job = await createResizeJob({
-      userId: req.user._id,
+      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
       preset: parsed.data.preset,
@@ -146,7 +146,7 @@ export async function startVideoToMp3(req, res, next) {
       return res.status(400).json({ success: false, message: 'Provide a valid uploaded video reference.' });
     }
     const job = await createAudioExtractionJob({
-      userId: req.user._id,
+      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
     });
@@ -173,7 +173,7 @@ export async function startAudioEnhancement(req, res, next) {
     }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, message: 'Provide a valid uploaded audio reference.' });
     const job = await createAudioEnhancementJob({
-      userId: req.user._id,
+      userId: req.user?._id,\n      ownerId: req.ownerId,\n      guestId: req.guestId,
       uploadId: parsed.data.uploadId,
       originalName: parsed.data.originalName,
     });
@@ -214,7 +214,7 @@ export async function getMediaJob(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.jobId)) {
       return res.status(400).json({ success: false, message: 'Invalid processing job ID.' });
     }
-    const job = await MediaJob.findOne({ _id: req.params.jobId, user: req.user._id }).lean();
+    const job = await MediaJob.findOne({ _id: req.params.jobId, $or: [{ ownerId: req.ownerId }, ...(req.user?._id ? [{ user: req.user._id, ownerId: { $exists: false } }] : [])] }).lean();
     if (!job) return res.status(404).json({ success: false, message: 'Processing job not found.' });
 
     return res.status(200).json({
@@ -244,13 +244,13 @@ export async function downloadMediaJob(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.jobId)) {
       return res.status(400).json({ success: false, message: 'Invalid processing job ID.' });
     }
-    const job = await MediaJob.findOne({ _id: req.params.jobId, user: req.user._id }).lean();
+    const job = await MediaJob.findOne({ _id: req.params.jobId, $or: [{ ownerId: req.ownerId }, ...(req.user?._id ? [{ user: req.user._id, ownerId: { $exists: false } }] : [])] }).lean();
     if (!job) return res.status(404).json({ success: false, message: 'Processing job not found.' });
     if (job.status !== 'completed' || !job.outputFilename) {
       return res.status(409).json({ success: false, message: 'The processed media is not ready to download.' });
     }
 
-    const userDirectory = path.join(getTempUploadRoot(), String(req.user._id));
+    const userDirectory = path.join(getTempUploadRoot(), String(job.ownerId || `user-${job.user}`));
     const outputPath = path.join(userDirectory, job.outputFilename);
     try {
       const details = await stat(outputPath);

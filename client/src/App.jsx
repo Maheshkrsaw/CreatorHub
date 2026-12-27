@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import AuthPanel from './components/AuthPanel.jsx';
 import Dashboard from './components/Dashboard.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
 import { fetchCurrentUser, signOut } from './features/auth/authSlice.js';
 import { ArrowDown, ArrowRight, AudioLines, Check, ChevronRight, Clapperboard, CloudUpload, Command, FileAudio, FileVideo, Menu, Mic2, Scissors, ShieldCheck, Sparkles, WandSparkles, Zap } from 'lucide-react';
 import { api } from './services/api.js';
@@ -62,7 +63,7 @@ function App() {
 
       <section id="pricing" className="border-y border-white/[0.07] bg-[#0d0d10] py-20"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:px-8 md:flex-row md:items-center"><div><div className="text-xs font-bold tracking-[.2em] text-accent">SIMPLE BY DESIGN</div><h2 className="mt-3 font-display text-3xl font-semibold">Start free. Grow when you're ready.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-zinc-400">A free starting point for creators, with room to scale into more processing power and advanced workflows.</p></div><div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Zap size={18}/></span><div><div className="text-sm font-semibold">Free plan</div><div className="mt-0.5 text-xs text-zinc-500">Pro features planned</div></div><span className="ml-5 rounded-full border border-accent/20 px-3 py-1 text-[10px] font-bold text-accent">EARLY ACCESS</span></div></div></section>
     </main>
-    <footer className="relative z-[1] mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:px-8"><a href="#home" className="font-display text-base font-bold text-zinc-300">creator<span className="text-accent">hub</span></a><span>Built for the people who make the internet.</span><span className="flex items-center gap-2"><i className={`h-1.5 w-1.5 rounded-full ${health==='online'?'bg-accent':health==='offline'?'bg-red-400':'bg-yellow-300'}`}/>{health==='online'?'API connected':health==='offline'?'API not connected':'Checking API'}</span></footer>
+    <SiteFooter health={health} />
     {authMode && <AuthPanel mode={authMode} onClose={() => setAuthMode(null)} onModeChange={setAuthMode}/>}
   </div>;
 }

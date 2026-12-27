@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 
 const mediaJobSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false, index: true },
+  ownerId: { type: String, required: true, index: true },
+  guestId: { type: String, default: null, index: true },
   type: { type: String, enum: ['video_compression', 'video_resizing', 'video_to_mp3', 'audio_enhancement'], required: true },
   status: { type: String, enum: ['queued', 'processing', 'completed', 'failed'], default: 'queued', index: true },
   sourceUploadId: { type: String, required: true },

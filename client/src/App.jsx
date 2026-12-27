@@ -3,31 +3,36 @@ import { useDispatch, useSelector } from 'react-redux';
 import AuthPanel from './components/AuthPanel.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
+import ToolAccessModal from './components/ToolAccessModal.jsx';
 import { fetchCurrentUser, signOut } from './features/auth/authSlice.js';
 import { ArrowDown, ArrowRight, AudioLines, Check, ChevronRight, Clapperboard, CloudUpload, Command, FileAudio, FileVideo, Menu, Mic2, Scissors, ShieldCheck, Sparkles, WandSparkles, Zap } from 'lucide-react';
 import { api } from './services/api.js';
 
 const tools = [
-  { icon: FileVideo, name: 'Video compressor', detail: 'Shrink large files without sacrificing the moments that matter.', tag: 'VIDEO' },
-  { icon: Scissors, name: 'Video resizer', detail: 'Resize for Reels, Shorts, TikTok and every platform in between.', tag: 'VIDEO' },
-  { icon: FileAudio, name: 'Video to MP3', detail: 'Extract clean audio from your video files in a few clicks.', tag: 'VIDEO' },
-  { icon: AudioLines, name: 'Audio enhancer', detail: 'Clean up noisy recordings and bring voices forward.', tag: 'AUDIO' },
-  { icon: Mic2, name: 'Audio to text', detail: 'Turn recordings and conversations into editable transcripts.', tag: 'AUDIO' },
-  { icon: WandSparkles, name: 'AI subtitles', detail: 'Generate subtitles that are ready to refine and export.', tag: 'AI POWERED' },
-  { icon: Sparkles, name: 'Creator SEO', detail: 'Find better titles, descriptions, tags and publishing angles.', tag: 'AI POWERED' },
-  { icon: Clapperboard, name: 'Thumbnail maker', detail: 'Build scroll-stopping thumbnail concepts for your next upload.', tag: 'AI POWERED' },
+  { key: 'video-compressor', icon: FileVideo, name: 'Video compressor', detail: 'Shrink large files without sacrificing the moments that matter.', tag: 'VIDEO', available: true },
+  { key: 'video-resizer', icon: Scissors, name: 'Video resizer', detail: 'Resize for Reels, Shorts, TikTok and every platform in between.', tag: 'VIDEO', available: true },
+  { key: 'video-to-mp3', icon: FileAudio, name: 'Video to MP3', detail: 'Extract clean audio from your video files in a few clicks.', tag: 'VIDEO', available: true },
+  { key: 'audio-enhancer', icon: AudioLines, name: 'Audio enhancer', detail: 'Clean up noisy recordings and bring voices forward.', tag: 'AUDIO', available: true },
+  { key: 'audio-to-text', icon: Mic2, name: 'Audio to text', detail: 'Turn recordings and conversations into editable transcripts.', tag: 'AUDIO', available: false },
+  { key: 'ai-subtitles', icon: WandSparkles, name: 'AI subtitles', detail: 'Automatic AI subtitles are planned for a future release.', tag: 'PLANNED', available: false },
+  { key: 'creator-seo', icon: Sparkles, name: 'Creator SEO', detail: 'Find better titles, descriptions, tags and publishing angles.', tag: 'CREATOR', available: true },
+  { key: 'thumbnail-maker', icon: Clapperboard, name: 'Thumbnail maker', detail: 'Build scroll-stopping thumbnail concepts for your next upload.', tag: 'CREATOR', available: true },
 ];
 
 function App() {
   const [health, setHealth] = useState('checking');
   const [menuOpen, setMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState(null);
+  const [guestMode, setGuestMode] = useState(false);
+  const [selectedTool, setSelectedTool] = useState(null);
+  const [accessTool, setAccessTool] = useState(null);
   const dispatch = useDispatch();
   const user = useSelector(state => state.auth.user);
   useEffect(() => { api.get('/health').then(() => setHealth('online')).catch(() => setHealth('offline')); }, []);
   useEffect(() => { dispatch(fetchCurrentUser()); }, [dispatch]);
 
   if (user) return <Dashboard />;
+  if (guestMode) return <Dashboard guestMode initialTool={selectedTool} onExitGuest={() => { setGuestMode(false); setSelectedTool(null); }} />;
 
   return <div className="min-h-screen overflow-hidden bg-ink text-white">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
@@ -56,7 +61,7 @@ function App() {
       </section>
 
       <section id="tools" className="border-y border-white/[0.07] bg-[#0d0d10] py-24"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><div className="text-xs font-bold tracking-[.2em] text-accent">THE TOOLKIT</div><h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-5xl">Less switching.<br className="sm:hidden"/> More creating.</h2></div><p className="max-w-md text-sm leading-7 text-zinc-400">A growing set of practical tools for the entire content workflow — from raw footage to ready-to-publish.</p></div>
-        <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{tools.map(({icon:Icon,name,detail,tag},i)=><article key={name} className="group rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/30 hover:bg-accent/[0.035]"><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent"><Icon size={19}/></span><span className="text-[9px] font-bold tracking-[.16em] text-zinc-600">{tag}</span></div><h3 className="mt-7 font-display text-lg font-semibold">{name}</h3><p className="mt-2 min-h-[60px] text-sm leading-6 text-zinc-500">{detail}</p><div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs font-semibold text-zinc-400"><span>Coming in workspace</span><ChevronRight size={15} className="transition group-hover:translate-x-1 group-hover:text-accent"/></div></article>)}</div>
+        <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{tools.map(({key,icon:Icon,name,detail,tag,available})=><article key={name} className="group rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition duration-300 hover:-translate-y-1 hover:border-violet-400/30 hover:bg-violet-500/[0.035]"><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-violet-300"><Icon size={19}/></span><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold tracking-wide ${available?'border-emerald-400/20 text-emerald-300':'border-white/10 text-zinc-500'}`}>{available?'Available':'Coming Soon'}</span></div><h3 className="mt-7 font-display text-lg font-semibold">{name}</h3><p className="mt-2 min-h-[60px] text-sm leading-6 text-zinc-500">{detail}</p><div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs font-semibold text-zinc-400"><span>{tag}</span>{available?<button onClick={()=>setAccessTool({key,name})} className="inline-flex items-center gap-1 text-violet-300 hover:text-cyan-200">Use Tool <ChevronRight size={15}/></button>:<span className="text-zinc-600">Planned</span>}</div></article>)}</div>
       </div></section>
 
       <section id="workflow" className="mx-auto max-w-7xl px-5 py-24 sm:px-8"><div className="grid gap-12 md:grid-cols-2 md:items-center"><div><div className="text-xs font-bold tracking-[.2em] text-accent">A BETTER WORKFLOW</div><h2 className="mt-4 max-w-lg font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">From first draft to final upload.</h2><p className="mt-6 max-w-md text-sm leading-7 text-zinc-400">Stop jumping between disconnected apps. Bring the repetitive parts of content creation into one focused flow, so you can spend more time making things worth watching.</p><a href="#tools" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-accent">Explore the toolkit <ArrowRight size={16}/></a></div><div className="space-y-3">{[{n:'01',title:'Bring your media',body:'Upload your video or audio and choose the task you want to complete.',icon:CloudUpload},{n:'02',title:'Make it better',body:'Process, refine and optimize with tools designed around creator workflows.',icon:Zap},{n:'03',title:'Export and publish',body:'Download your finished assets and keep your work organized.',icon:ArrowDown}].map(({n,title,body,icon:Icon})=><div key={n} className="flex gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5"><span className="pt-1 font-display text-sm text-accent">{n}</span><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/[0.08] text-accent"><Icon size={18}/></span><div><h3 className="font-display text-base font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-zinc-500">{body}</p></div></div>)}</div></div></section>
@@ -65,6 +70,7 @@ function App() {
     </main>
     <SiteFooter health={health} />
     {authMode && <AuthPanel mode={authMode} onClose={() => setAuthMode(null)} onModeChange={setAuthMode}/>}
+    {accessTool && <ToolAccessModal toolName={accessTool.name} onClose={() => setAccessTool(null)} onSignIn={() => { setAccessTool(null); setAuthMode('login'); }} onGuest={() => { setSelectedTool(accessTool.key); setAccessTool(null); setGuestMode(true); }}/>} 
   </div>;
 }
 

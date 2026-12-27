@@ -36,15 +36,15 @@ function Metric({ label, value, hint, icon: Icon }) {
   </div>;
 }
 
-export default function Dashboard() {
-  const [activeTool, setActiveTool] = useState(null);
+export default function Dashboard({ guestMode = false, onExitGuest, initialTool = null }) {
+  const [activeTool, setActiveTool] = useState(initialTool);
   const [mobileSection, setMobileSection] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const dispatch = useDispatch();
   const user = useSelector(state => state.auth.user);
   const usage = user?.usage || {};
   const plan = user?.plan || 'free';
-  const firstName = user?.name?.trim().split(/\s+/)[0] || 'Creator';
+  const firstName = guestMode ? 'Creator' : user?.name?.trim().split(/\s+/)[0] || 'Creator';
 
   return <div className="min-h-screen bg-ink text-white">
     <div className="flex min-h-screen">
@@ -64,17 +64,17 @@ export default function Dashboard() {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#080d27]/95 px-4 py-3 backdrop-blur-xl sm:px-8">
           <div className="flex items-center gap-2 lg:hidden"><img src="/favicon.svg" alt="" className="h-8 w-8 rounded-lg"/><span className="font-display font-bold">creator<span className="text-accent">hub</span></span></div>
           <div className="hidden min-w-0 flex-1 lg:block"><label className="flex max-w-md items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5 text-zinc-500"><Search size={15}/><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search tools, projects, history..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"/></label></div>
-          <div className="flex items-center gap-2 sm:gap-3"><button className="hidden rounded-xl border border-white/10 p-2 text-zinc-400 sm:inline-flex" aria-label="Notifications"><Bell size={17}/></button><button className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-500 px-3 py-2 text-xs font-bold text-white shadow-lg sm:inline-flex"><Crown size={14}/> Upgrade to Pro</button><div className="hidden text-right sm:block"><div className="text-sm font-semibold">{user?.name}</div><div className="text-xs text-zinc-500">{user?.email}</div></div><div className="grid h-9 w-9 place-items-center rounded-full border border-accent/20 bg-accent/10 text-sm font-bold text-accent">{firstName[0]?.toUpperCase()}</div><button onClick={() => dispatch(signOut())} title="Sign out" className="rounded-xl border border-white/10 p-2.5 text-zinc-400 transition hover:border-red-400/30 hover:text-red-300"><LogOut size={17}/></button></div>
+          <div className="flex items-center gap-2 sm:gap-3"><button className="hidden rounded-xl border border-white/10 p-2 text-zinc-400 sm:inline-flex" aria-label="Notifications"><Bell size={17}/></button><button className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-500 px-3 py-2 text-xs font-bold text-white shadow-lg sm:inline-flex"><Crown size={14}/> Upgrade to Pro</button><div className="hidden text-right sm:block"><div className="text-sm font-semibold">{guestMode ? "Guest session" : user?.name}</div><div className="text-xs text-zinc-500">{guestMode ? "History is not saved" : user?.email}</div></div><div className="grid h-9 w-9 place-items-center rounded-full border border-accent/20 bg-accent/10 text-sm font-bold text-accent">{firstName[0]?.toUpperCase()}</div><button onClick={() => guestMode ? onExitGuest?.() : dispatch(signOut())} title={guestMode ? "Sign in" : "Sign out"} className="inline-flex items-center gap-2 rounded-xl border border-white/10 p-2.5 text-zinc-400 transition hover:border-red-400/30 hover:text-red-300"><LogOut size={17}/>{guestMode && <span className="hidden text-xs sm:inline">Sign in</span>}</button></div>
         </header>
 
         <div className="mx-auto max-w-7xl px-4 pb-24 pt-5 sm:px-8 sm:py-10 sm:pb-12">
           <section className="relative mb-8 overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-[#25116d] via-[#17245e] to-[#073a59] p-5 shadow-[0_18px_60px_rgba(54,44,180,.18)] sm:p-8"><div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl"/><div className="relative max-w-2xl"><span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold tracking-wider text-violet-100">✦ WELCOME TO CREATORHUB</span><h1 className="mt-4 font-display text-2xl font-bold leading-tight sm:text-4xl">{guestMode ? "Welcome to" : "Welcome back,"} <span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">{guestMode ? "CreatorHub!" : `${firstName}!`}</span></h1><p className="mt-2 text-sm text-blue-100/80">Your creator workspace is ready. Compress, convert, enhance and create faster.</p><button onClick={() => document.getElementById("toolkit")?.scrollIntoView({ behavior: "smooth" })} className="mt-5 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#17143f] shadow-lg">Start creating <ArrowUpRight className="ml-2 inline" size={15}/></button></div><div className="relative mt-6 grid grid-cols-3 gap-2 sm:absolute sm:bottom-5 sm:right-6 sm:mt-0 sm:w-[46%]"><div className="rounded-xl border border-white/15 bg-black/15 p-3"><div className="text-lg font-bold">{usage.videoMinutesProcessed ?? 0}</div><div className="text-[10px] text-blue-100/70">Video minutes</div></div><div className="rounded-xl border border-white/15 bg-black/15 p-3"><div className="text-lg font-bold">{usage.audioMinutesProcessed ?? 0}</div><div className="text-[10px] text-blue-100/70">Audio minutes</div></div><div className="rounded-xl border border-white/15 bg-black/15 p-3"><div className="text-lg font-bold">{usage.aiRequests ?? 0}</div><div className="text-[10px] text-blue-100/70">AI requests</div></div></div></section>
-          <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {!guestMode && <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Metric label="Current plan" value={plan === 'pro' ? 'Pro' : 'Free'} hint="Your CreatorHub membership" icon={ShieldCheck}/>
             <Metric label="Video minutes" value={usage.videoMinutesProcessed ?? 0} hint="Processed minutes · usage ledger upcoming" icon={FileVideo}/>
             <Metric label="Audio minutes" value={usage.audioMinutesProcessed ?? 0} hint="Processed minutes · usage ledger upcoming" icon={AudioLines}/>
             <Metric label="AI requests" value={usage.aiRequests ?? 0} hint="Requests · usage ledger upcoming" icon={Sparkles}/>
-          </section>
+          </section>}
 
           {activeTool === 'video-compressor' && <VideoCompressor onClose={() => setActiveTool(null)} />}
           {activeTool === 'video-resizer' && <VideoResizer onClose={() => setActiveTool(null)} />}
@@ -90,12 +90,12 @@ export default function Dashboard() {
             </div>
           </section>
 
-          <MediaHistory />
+          {!guestMode ? <MediaHistory /> : <div id="activity-history" className="mt-8 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.05] p-4 text-sm text-cyan-100">Guest mode is active. Processing history is not saved to an account. Sign in to keep your personal history.</div>}
 
-          <section className="mt-10 grid gap-4 lg:grid-cols-[1.3fr_.7fr]" id="account-details">
+          {!guestMode && <section className="mt-10 grid gap-4 lg:grid-cols-[1.3fr_.7fr]" id="account-details">
             <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-accent/[0.09] to-transparent p-6"><div className="flex items-center gap-2 text-sm font-semibold text-accent"><CheckCircle2 size={17}/> Account connected</div><h3 className="mt-3 font-display text-xl font-semibold">Your workspace is ready.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">Your account is connected to CreatorHub. Media processing and activity history will become available as each tool is released.</p></div>
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6"><div className="flex items-center gap-2 text-sm font-semibold"><Settings2 size={16} className="text-accent"/> Account details</div><p className="mt-4 break-all text-sm text-zinc-300">{user?.email}</p><p className="mt-2 text-xs text-zinc-500">Member since {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'today'}</p><div className="mt-4 flex items-center gap-2 text-xs text-zinc-500"><ArrowUpRight size={13}/> Profile settings coming soon</div></div>
-          </section>
+          </section>}
           <div className="mt-12 -mx-4 pb-5 sm:-mx-8"><SiteFooter isDashboard /></div>
         </div>
       </main>

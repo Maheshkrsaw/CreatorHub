@@ -8,6 +8,7 @@ import VideoToMp3 from './VideoToMp3.jsx';
 import AudioEnhancer from './AudioEnhancer.jsx';
 import ThumbnailMaker from './ThumbnailMaker.jsx';
 import CreatorSeo from './CreatorSeo.jsx';
+import SiteFooter from './SiteFooter.jsx';
 
 const toolGroups = [
   { title: 'Video tools', items: [
@@ -94,7 +95,7 @@ export default function Dashboard() {
             <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-accent/[0.09] to-transparent p-6"><div className="flex items-center gap-2 text-sm font-semibold text-accent"><CheckCircle2 size={17}/> Account connected</div><h3 className="mt-3 font-display text-xl font-semibold">Your workspace is ready.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">Your account is connected to CreatorHub. Media processing and activity history will become available as each tool is released.</p></div>
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6"><div className="flex items-center gap-2 text-sm font-semibold"><Settings2 size={16} className="text-accent"/> Account details</div><p className="mt-4 break-all text-sm text-zinc-300">{user?.email}</p><p className="mt-2 text-xs text-zinc-500">Member since {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'today'}</p><div className="mt-4 flex items-center gap-2 text-xs text-zinc-500"><ArrowUpRight size={13}/> Profile settings coming soon</div></div>
           </section>
-          <footer className="mt-12 border-t border-white/[0.07] pt-6 text-xs text-zinc-600">CreatorHub · Make content. Not busywork.</footer>
+          <div className="mt-12 -mx-5 sm:-mx-8"><SiteFooter /></div>
         </div>
       </main>
     </div>

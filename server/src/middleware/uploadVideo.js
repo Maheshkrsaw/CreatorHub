@@ -26,7 +26,7 @@ function createUploadError(message, statusCode = 400) {
 
 const storage = multer.diskStorage({
   destination(req, file, callback) {
-    const userDirectory = path.join(tempRoot, String(req.user._id));
+    const userDirectory = path.join(tempRoot, String(req.ownerId));
     mkdir(userDirectory, { recursive: true })
       .then(() => callback(null, userDirectory))
       .catch(callback);

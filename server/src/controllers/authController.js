@@ -94,7 +94,7 @@ export function logout(req, res) {
   res.clearCookie('creatorhub_token', {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/',
   });
   return res.json({ success: true, message: 'Logged out successfully.' });

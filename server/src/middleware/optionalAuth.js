@@ -26,7 +26,7 @@ export async function optionalAuth(req, res, next) {
       res.cookie('creatorhub_guest', guestId, {
         httpOnly: true,
         secure: env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
         maxAge: 24 * 60 * 60 * 1000,
         path: '/',
       });

@@ -2,7 +2,7 @@
 
 **Product:** CreatorHub  
 **Tagline:** All-in-One Creator Toolkit – Create, Optimize and Publish Better Content.  
-**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe, secure temporary uploads, asynchronous video compression API, and integrated Video Compressor UI have been implemented and user-confirmed locally. The user reports the complete Video Compressor workflow passed successfully.
+**Status:** Authentication, MongoDB persistence, dashboard, FFmpeg/FFprobe, secure temporary uploads, asynchronous video compression API, and integrated Video Compressor UI have been implemented and user-confirmed locally. The user has now confirmed that all currently implemented tools have been tested and are working successfully.
 
 ## Overview
 A MERN SaaS platform for video/audio processing, AI creator utilities, media history/analytics, and Free/Pro plans.
@@ -51,7 +51,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Dashboard Audio Enhancer UI with audio preview, Recreate and enhanced MP3 download.
 - [x] Browser-based Thumbnail Maker with selectable 16:9 (1280×720), 9:16 (720×1280) and 1:1 (1080×1080) canvas/export ratios, optional local background image, editable title/subtitle, 9 layout variations, 4 typography choices, color controls, and PNG export.
 - [x] Browser-based Creator SEO Generator with YouTube, Instagram and TikTok presets; generates title ideas, descriptions, hashtags and search tags using editable templates without a paid API.
-- [ ] Audio to Text — Coming Soon (planned for a future release; requires a paid transcription API).
+- [x] Audio to Text intentionally deferred; its dashboard tile remains Coming Soon until a future transcription-engine decision.
 
 ### User-confirmed locally
 - [x] Client and server start locally.
@@ -66,10 +66,10 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 
 ### Pending verification / engineering hardening
 - [ ] Run a production client build and automated auth/media tests.
-- [ ] Test Video Resizer locally for all three aspect-ratio presets and verify output dimensions/playback.
-- [ ] Verify preview playback and Recreate flow in both Video Compressor and Video Resizer.
+- [x] User-confirmed: all currently implemented tools have passed local functional testing, including Video Resizer.
+- [x] User-confirmed: existing tool workflows are working; automated regression coverage remains a separate engineering task.
 - [ ] Verify invalid upload IDs, cross-user job access, duplicate active jobs and concurrency-limit behavior with dedicated tests.
-- [ ] Test Thumbnail Maker in all 3 aspect ratios; verify preview/export dimensions, title/subtitle editing, background image upload, all 9 layouts, 4 typography choices, color controls and reset.
+- [x] User-confirmed: Thumbnail Maker and its existing features passed local functional testing.
 - [x] User-confirmed: Creator SEO Generator works correctly; platform selection, generated content and copy actions tested.
 - [ ] Add persistent shared storage and a dedicated worker/queue before production scaling.
 - [ ] Add usage ledger events and enforce plan limits server-side.
@@ -80,7 +80,7 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - [x] Video-to-MP3 converter implementation (local verification pending).
 - [x] Audio enhancement implementation (local verification pending).
 - [x] Thumbnail Maker implementation (browser-side Canvas; no paid API or backend required; local verification pending).
-- [ ] AI subtitles.
+- [x] AI subtitles intentionally skipped for the current release.
 - [x] Creator SEO / metadata generator (rule-based, no external AI API).
 - [ ] Processing history and analytics.
 - [ ] Free/Pro plans and billing.
@@ -97,4 +97,10 @@ A MERN SaaS platform for video/audio processing, AI creator utilities, media his
 - Temporary uploads and outputs are deleted after approximately 24 hours.
 
 ## Next development task
-Verify Thumbnail Maker across 16:9, 9:16 and 1:1 ratios. Creator SEO Generator has been user-confirmed working. Audio to Text is deferred for a future release. Audio Enhancer and Video Resizer local verification also remain pending.
+All currently implemented tools have been user-confirmed working. Next: responsive UI and shared footer, then creator activity/history, analytics and file management, followed by Free/Pro usage limits and billing. AI Subtitles are intentionally skipped for now. Hosting/deployment will be planned after these product tasks.
+
+
+## Latest user confirmation
+- The user confirmed on 27 Dec 2026 that all currently implemented tools have passed testing and work correctly.
+- The user asked to skip AI Subtitles for now.
+- Current focus: responsive mobile/tablet/desktop experience, an attractive shared footer with the user's public creator links, Creator Tools Expansion, and SaaS plan/usage/billing foundations. Hosting is intentionally deferred until these implementation tasks are complete.

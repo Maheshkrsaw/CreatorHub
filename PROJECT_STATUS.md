@@ -114,3 +114,17 @@ All currently implemented tools have been user-confirmed working. Responsive sha
 - Added `GET /api/media/jobs` with authenticated user scoping, status/type filtering, pagination and aggregate job counts.
 - Added a dashboard Processing History & Analytics panel with summary metrics, recent jobs, status filters, pagination and download actions.
 - These changes are committed to the default branch; local browser/device testing is still required before calling the new responsive/history work verified.
+
+
+## Product experience phase — 27 Dec 2026
+- Added a dark purple/blue responsive dashboard treatment inspired by the supplied desktop and mobile references.
+- Added sticky workspace header, desktop sidebar navigation, searchable tool cards, welcome/usage banner and fixed mobile bottom navigation (Dashboard, Tools, History, Profile).
+- Added a shared account-vs-guest access choice on the public tool catalogue.
+- Added a guest workspace mode. Guests can use the same implemented tool components without registering; guest mode clearly explains that activity is not part of account history.
+- Added an optional-auth media API session using a temporary HttpOnly guest cookie. Guest uploads and processing jobs are isolated by an unguessable owner ID and temporary guest media jobs expire after 24 hours.
+- Account history remains protected by authentication and only queries jobs belonging to the signed-in account.
+- Guest media processing is limited to 3 jobs per 24 hours; existing server-wide file-size and processing concurrency limits also apply.
+- Added custom CreatorHub SVG favicon and browser theme-color metadata; reused the icon in the public header, dashboard and auth panel.
+- Public landing page now shows accurate Available / Coming Soon labels and tool access buttons instead of the previous generic “Coming in workspace” label.
+- Local integration testing is required for guest upload, processing, polling, downloads, cookie persistence, account history isolation, and responsive breakpoints. These changes are not yet marked locally verified.
+- Hosting is intentionally not deployed yet. Deployment remains the next phase after local verification; the intended stack remains Netlify client + a free Node-compatible API host + MongoDB Atlas, subject to FFmpeg/resource/persistent-storage constraints.

@@ -105,7 +105,7 @@ function runFfmpeg(inputPath, outputPath, job) {
 }
 
 async function processJob(job) {
-  const userDirectory = getOwnerDirectory(job.ownerId || `user-${job.user}`);
+  const userDirectory = getOwnerDirectory(job.ownerId || String(job.user));
   const inputPath = path.join(userDirectory, job.sourceUploadId);
   const outputExtension = ['video_to_mp3', 'audio_enhancement'].includes(job.type) ? 'mp3' : 'mp4';
   const outputFilename = `${job._id}.${outputExtension}`;
